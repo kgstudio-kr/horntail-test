@@ -478,7 +478,7 @@ footer {
 </style>
 </head>
 
-<body>
+<body class="ht-wait">
 
 <header>KG STUDIO</header>
 
@@ -1718,7 +1718,7 @@ setInterval(tick, 200);
 
 </script>
 
-<style>#htbar{position:sticky;top:0;z-index:999;background:#292a2e;padding:12px;display:flex;gap:12px;align-items:center;justify-content:center;color:white;flex-wrap:wrap}#htbar a{color:#b5aaff}#htbar button{background:#6254ed;color:white;border:0;border-radius:6px;padding:8px}body:not(.ht-host) button[onclick]:not([onclick^="openSound"]):not([onclick^="openOrder"]):not([onclick*=".close()"]){opacity:.45;pointer-events:none}body:not(.ht-host) .order-row{cursor:default}</style>
-<div id="htbar"><a href="index.html">← 방 목록</a><strong id="htstatus">서버 연결 중...</strong><button id="htcopy">초대 링크 복사</button><button id="htmanage" hidden>권한 관리</button><div id="htpanel" hidden style="position:absolute;top:100%;right:16px;background:#292a2e;border:1px solid #555;border-radius:10px;padding:16px;min-width:260px"><strong>부방장 권한 관리 (최대 2명)</strong> <button id="htclose">닫기</button><div id="htpeople"></div></div></div>
-<script type="module" src="room-sync.js?v=34?v=3.3"></script></body>
+<style>#htbar{position:sticky;top:0;z-index:999;background:#292a2e;padding:12px;display:flex;gap:12px;align-items:center;justify-content:center;color:white;flex-wrap:wrap}#htbar a{color:#b5aaff}#htbar button{background:#6254ed;color:white;border:0;border-radius:6px;padding:8px}body:not(.ht-host) button[onclick]:not([onclick^="openSound"]):not([onclick^="openOrder"]):not([onclick*=".close()"]){opacity:.45;pointer-events:none}body:not(.ht-host) .order-row{cursor:default}body.ht-wait > :not(#htbar):not(dialog):not(script):not(style){pointer-events:none;opacity:.55} body.ht-wait #htcopy{pointer-events:none;opacity:.45}</style>
+<div id="htbar"><a href="index.html">← 방 목록</a><strong id="htstatus">서버 연결 중...</strong><button id="htstart" disabled hidden style="background:#009b69">시작</button><button id="htcopy" disabled>초대 링크 복사</button><button id="htmanage" hidden>권한 관리</button><div id="htpanel" hidden style="position:absolute;top:100%;right:16px;background:#292a2e;border:1px solid #555;border-radius:10px;padding:16px;min-width:260px"><strong>부방장 권한 관리 (최대 2명)</strong> <button id="htclose">닫기</button><div id="htpeople"></div></div></div>
+<script>document.addEventListener("click",e=>{if(document.body.classList.contains("ht-wait")&&!e.target.closest("#htstart,#htbar a,dialog")){e.preventDefault();e.stopImmediatePropagation()}},true);document.addEventListener("keydown",e=>{if(document.body.classList.contains("ht-wait")&&!e.target.closest("#htstart,#htbar a,dialog")){e.preventDefault();e.stopImmediatePropagation()}},true);</script><script type="module" src="room-sync.js?v=35"></script></body>
 </html>
