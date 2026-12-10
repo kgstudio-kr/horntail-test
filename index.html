@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -459,7 +458,7 @@ footer {
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V1.1
+        KG STUDIO · HORNTAIL TEST V1.2
     </footer>
 
 </main>
@@ -512,9 +511,9 @@ footer {
 /* 이미지 파일 설정 */
 
 const ICONS = {
-    gongmu: "./gongmu.png?v=11",
-    dispel: "./dispel.png?v=11",
-    seduce: "./seduce.png?v=11"
+    gongmu: "./gongmu.png?v=12",
+    dispel: "./dispel.png?v=12",
+    seduce: "./seduce.png?v=12"
 };
 
 function skillImage(type) {
@@ -523,7 +522,7 @@ function skillImage(type) {
         src="${ICONS[type]}"
         alt=""
         draggable="false"
-        onerror="this.style.visibility='hidden'"
+        onerror="this.onerror=null;this.src=this.src.split('?')[0]"
     >`;
 }
 
