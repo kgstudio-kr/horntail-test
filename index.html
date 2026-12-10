@@ -501,7 +501,7 @@ footer {
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V2.2
+        KG STUDIO · HORNTAIL TEST V2.8
     </footer>
 
 </main>
@@ -862,13 +862,7 @@ function deathLabel(member) {
     return remain > 0 ? formatTime(remain) : "시간 초과";
 }
 
-function guestAlarm(minutes) {
-    playAlarm();
-    if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
-        const speech = new SpeechSynthesisUtterance(`손님 살리기 ${minutes}분 전`);
-        if (applySoftKoreanVoice(speech)) window.speechSynthesis.speak(speech);
-    }
-}
+function guestAlarm(minutes) { playVoice(`손님 살리기 ${minutes}분 전`, 100); }
 
 function updateDeaths() {
     const now = Date.now();
@@ -1601,23 +1595,16 @@ function alarmText(timer) {
     const name = timer.name.replace(/\s*\([12]\)$/, '').replace(/^개인 유혹.*$/, '개인 유혹').replace(/^좌팔.*$/, '좌팔 버프해제');
     return name + ' 10초 전';
 }
-function applySoftKoreanVoice(u) {
-    u.lang = 'ko-KR';
-    u.pitch = 1;
-    u.rate = 1.02;
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => /sun\s*hi|선희/i.test(v.name + ' ' + v.voiceURI) && /^ko(?:-|_|$)/i.test(v.lang));
-    if (voice) { u.voice = voice; return true; }
-    return false;
+const voiceFiles = {"좌머리 공무 10초 전": "left", "중머리 공무 10초 전": "middle", "우머리 공무 10초 전": "right", "중머리 5갈 10초 전": "dispel5", "중머리 3갈 10초 전": "dispel3", "좌팔 버프해제 10초 전": "arm", "첫 개인 유혹 10초 전": "first", "개인 유혹 10초 전": "seduce", "단체 유혹 10초 전": "group", "다크와이번 10초 전": "wyvern", "위협 10초 전": "threat", "손님 살리기 2분 전": "guest2", "손님 살리기 1분 전": "guest1"};
+function playVoice(text, volume) {
+    if (!volume) return;
+    const file = voiceFiles[text];
+    if (!file) return;
+    const audio = new Audio('./' + file + '.mp3');
+    audio.volume = Math.max(0, Math.min(1, volume / 100));
+    audio.play().catch(err => { console.warn('Voice playback failed', err); playAlarm(); });
 }
-if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-function speakTimer(timer) {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
-    const u = new SpeechSynthesisUtterance(alarmText(timer));
-    if (!applySoftKoreanVoice(u)) { playAlarm(); return; }
-    u.volume = timer.volume / 100;
-    speechSynthesis.speak(u);
-}
+function speakTimer(timer) { playVoice(alarmText(timer), timer.volume); }
 let soundPopup;
 function closeSound() { if(soundPopup) soundPopup.remove(); soundPopup = null; }
 function openSound(id, anchor) {
@@ -1631,7 +1618,7 @@ function openSound(id, anchor) {
     function change(v) { timer.volume = Number(v); timer.muted = !timer.volume; slider.value = timer.volume; anchor.innerHTML = soundIcon(timer); mute.innerHTML = soundIcon(timer); try {localStorage.setItem('ht-volume-'+id,timer.volume);}catch(e){} }
     slider.oninput = () => change(slider.value);
     mute.onclick = () => change(timer.volume ? 0 : 50);
-    soundPopup.querySelector('.preview-sound').onclick = () => { if(timer.volume) { if (!applySoftKoreanVoice(new SpeechSynthesisUtterance(''))) { alert('Microsoft SunHi 음성을 사용할 수 없습니다. Edge에서 한국어 SunHi 음성이 제공되는지 확인해 주세요.'); return; } speakTimer(timer); } };
+    soundPopup.querySelector('.preview-sound').onclick = () => speakTimer(timer);
     const r = anchor.getBoundingClientRect(); const w = soundPopup.offsetWidth; const h = soundPopup.offsetHeight;
     soundPopup.style.left = Math.max(4,Math.min(innerWidth-w-4,r.right-w))+'px';
     soundPopup.style.top = Math.max(4,r.bottom+h+5<innerHeight?r.bottom+5:r.top-h-5)+'px';
