@@ -475,6 +475,7 @@ footer {
 .sound-popup button {background:transparent;color:#b6bdc9;padding:4px;}
 .sound-popup .sound-icon {width:18px;height:18px;display:block;}
 .sound-popup .preview-sound {border:1px solid #454750;border-radius:6px;padding:5px 10px;}
+.skill-icon{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:5px;image-rendering:pixelated}
 </style>
 </head>
 
@@ -791,6 +792,7 @@ function saveMember() {
         const member = party.members[editMember];
 
         member.name = name;
+        if (member.job !== job) member.resEnd = 0;
         member.job = job;
 
     }
@@ -888,10 +890,11 @@ function resurrection(p, m) {
  if(!window.htHost) return;
 
     const member = parties[p].members[m];
+    if (!member || !["비숍", "바이퍼"].includes(member.job)) return;
 
     if (member.resEnd > (Date.now()+(window.htClockOffset||0))) {
 
-        if (!confirm("리저렉션을 초기화할까요?")) {
+        if (!confirm((member.job === "바이퍼" ? "타임리프" : "리저렉션") + "을 초기화할까요?")) {
             return;
         }
 
@@ -899,7 +902,7 @@ function resurrection(p, m) {
 
     } else {
 
-        member.resEnd = (Date.now()+(window.htClockOffset||0)) + 1800 * 1000;
+        member.resEnd = (Date.now()+(window.htClockOffset||0)) + (member.job === "바이퍼" ? 1200 : 1800) * 1000;
 
     }
 
@@ -1000,11 +1003,11 @@ function renderParties() {
 
                     </button>
 
-                    ${member.job === "비숍" ? `
+                    ${["비숍", "바이퍼"].includes(member.job) ? `
                         <button class="member-button"
                             data-res="${escapeHTML(member.id)}"
                             onclick="resurrection(${p},${m})">
-                            ✨ 리저렉션
+                            <img class="skill-icon" alt="" src="${member.job === "바이퍼" ? "data:image/webp;base64,UklGRtwBAABXRUJQVlA4TNABAAAvH8AHED/BELatQEfhK6QQdgqpbAoXYTUQRLKNraCCLlqLQAUVLgKEbCSpj3As9yrvjzAIP/8B+P+PEEICCYGQARkwGCNXNIoe2zOGkeRtzrgKUbzLd9B3HEVYc921DBBr21YazX9xd4EIEhj6b5H/fqSDcyP6z8Bt2zhKvLjX7u0RfxB+iD+iLj9EcLKZAOUqHjxVSLlmGBK30GvmyFVIpYuiVC5Hn1zmhvCudeFOIZ+bILKwheXeVdCAN7lpoYRezploTN6U+Rvy4lE6J/EyFXeex5iepeVRjQ3SeEr7Y89SDtdXWfNW570rjoOrNuSpQrg9Dc5WxXKIJHXEvdAIoiTbuyURXydj3Z+FJr2GDMZY1X5Cek6eRYuGMEFWHd8DU0lqV5yGTFHF/g0dwGsnScf2pNEO6eVOxtHVQNZtJY10ElskJScTqUlzFADeCLL3bEbBJF3DhtF3RPkc6zuadzQp6ZRMXWtvWMtl5qf8d1nUnjeoonUn8+82kAEcqxAdIbrkZN50Z1J3bMM1qiUdSbrdSUoBuAagq5WcjG/U8SyydARCJn8yCe4sg12DnO3T9dZptxu1HlxHtP5k5D7cDmKFBHAF6AVB30fUz/8VAA==" : "data:image/webp;base64,UklGRtgBAABXRUJQVlA4TMwBAAAvH8AHEBIItfXmbcY6FEahFELBFELBFETBZ7GcHwZRq2lKPH8yyDbS+Rs8yxTeqQ4BsA2kKERhCqdQhSq8whSqUIVXqEIVohCF9d+B2zaOJNtAvL3dPeK6rq/hhK4qXV4npCzFwwzxApgRo9GvGSwCmG90TZYBwAz4hqSJKnoPfh2I/mP9zyICAAYwJiAiq0QTDGCgJnolsKEJkprd6x7YUFSwqfESthlgnxe85J/tE9ss7ttwopjNDmuHiyURBljctlesJfmMH6klWEkQgPHCaMqMK843iRkDBxQRfJMFZYGEOCSXBYWRHQGa0QBrZkAeBkTcA2jPYUCsdhdpDiQiEQEzoNkwIkQEDEFdETPMeFtold3rRdQ1aIvAPcEiIxQActZ4e0KHNKWwkCnk2ZXksDR26QkHGSlcybJ4Msguwhe/bd6+CLJD0BkZIaQF7lu4s0t5GCRJA9Il+2/TJUsBSJOskBrPk1XP2j0mqM75oxOE96z68wxS/LkXLl4nIitrVuWsqquFqKPwxnfXgTVtZ6Ogo6UXxlOTs4KN3IV7QydTbHZYPqpQqPLxIdPZDzenMQox2Bp+JEaxY8116YdJm1N8mNjF1Jz+X7kA"}"><span class="skill-label">${member.job === "바이퍼" ? "타임리프" : "리저렉션"}</span>
                         </button>
                     ` : ""}
 
@@ -1092,9 +1095,9 @@ function updateResurrection() {
             const remain =
                 (member.resEnd - (Date.now()+(window.htClockOffset||0))) / 1000;
 
-            button.textContent = remain > 0
-                ? "✨ 리저렉션 " + formatTime(remain)
-                : "✨ 리저렉션";
+            const label = member.job === "바이퍼" ? "타임리프" : "리저렉션";
+            const labelEl = button.querySelector(".skill-label");
+            if (labelEl) labelEl.textContent = remain > 0 ? label + " " + formatTime(remain) : label;
 
         });
 
