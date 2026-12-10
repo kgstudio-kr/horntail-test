@@ -866,7 +866,7 @@ function guestAlarm(minutes) {
     playAlarm();
     if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
         const speech = new SpeechSynthesisUtterance(`손님 살리기 ${minutes}분 전`);
-        speech.lang = "ko-KR";
+        applySoftKoreanVoice(speech);
         window.speechSynthesis.speak(speech);
     }
 }
@@ -1602,12 +1602,19 @@ function alarmText(timer) {
     const name = timer.name.replace(/\s*\([12]\)$/, '').replace(/^개인 유혹.*$/, '개인 유혹').replace(/^좌팔.*$/, '좌팔 버프해제');
     return name + ' 10초 전';
 }
+function applySoftKoreanVoice(u) {
+    u.lang = 'ko-KR';
+    u.pitch = 1.15;
+    u.rate = 0.96;
+    const voices = window.speechSynthesis.getVoices().filter(v => /^ko(?:-|_|$)/i.test(v.lang));
+    const preferred = voices.find(v => /sunhi|선희|heami|해미|yuna|유나|female|여성|jimin|지민/i.test(v.name));
+    const voice = preferred || voices.find(v => /google/i.test(v.name)) || voices[0];
+    if (voice) u.voice = voice;
+}
 function speakTimer(timer) {
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
     const u = new SpeechSynthesisUtterance(alarmText(timer));
-    u.lang = 'ko-KR'; u.volume = timer.volume / 100;
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ko'));
-    if (voice) u.voice = voice;
+    applySoftKoreanVoice(u); u.volume = timer.volume / 100;
     speechSynthesis.speak(u);
 }
 let soundPopup;
