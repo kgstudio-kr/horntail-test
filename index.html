@@ -444,6 +444,28 @@ footer {
 .inline-fields input {flex:1;min-width:0;width:0;}
 .inline-fields input:focus {outline:2px solid #6358f5;outline-offset:-2px;}
 .inline-actions button {flex:1;padding:10px 4px;}
+
+#orderDialog {width:min(560px,94vw);padding:20px;background:#292a2e;max-height:85vh;}
+.order-heading {display:flex;align-items:center;justify-content:space-between;}
+.order-heading h3 {margin:0;font-size:23px;}
+.order-hint {color:#929aaa;margin:12px 0 18px;}
+#orderList {max-height:60vh;overflow:auto;border-top:1px solid #494a50;}
+.order-row {display:flex;align-items:center;gap:12px;padding:13px 8px;min-height:54px;cursor:grab;user-select:none;border-bottom:1px solid #414247;}
+.order-row:active {cursor:grabbing;}
+.order-row.target-seduce {background:#40322e;}
+.order-row span {flex:none;}
+.order-row .order-name {flex:1;min-width:0;overflow-wrap:anywhere;}
+.order-row .order-grip,.order-row .order-number,.order-row .order-party {color:#9aa3b3;}
+.order-number {width:25px;text-align:center;font-weight:bold;}
+.order-party {white-space:nowrap;font-size:13px;}
+.order-row .order-icon {width:24px;display:flex;align-items:center;}
+.order-row .order-icon img {width:24px;height:24px;object-fit:contain;}
+.order-row.dragging {opacity:.4;}
+.order-row.drop-before {box-shadow:inset 0 3px #a99aff;}
+.order-row.drop-after {box-shadow:inset 0 -3px #a99aff;}
+.order-row:focus-visible {outline:2px solid #a99aff;outline-offset:-2px;}
+@media(max-width:520px){.order-row{gap:6px;padding:10px 4px;}.order-number{width:20px;}}
+
 </style>
 </head>
 
@@ -470,7 +492,7 @@ footer {
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V1.9
+        KG STUDIO · HORNTAIL TEST V2.0
     </footer>
 
 </main>
@@ -502,7 +524,7 @@ footer {
 
 <dialog id="orderDialog">
 
-    <h3>입장순서 설정</h3>
+    <div class="order-heading"><h3>입장순서</h3><button class="icon-button" aria-label="닫기" onclick="orderDialog.close()">×</button></div><p class="order-hint">드래그하여 순서를 변경하세요</p>
 
     <div id="orderList"></div>
 
@@ -1130,6 +1152,8 @@ function openOrder() {
 
 }
 
+let draggedOrderId = null;
+
 function renderOrder() {
 
     const members = parties.flatMap(p => p.members);
@@ -1146,29 +1170,59 @@ function renderOrder() {
 
         const row = document.createElement("div");
 
-        row.className = "order-row";
-
+        row.className = "order-row" + (index < 10 ? " target-seduce" : "");
+        row.draggable = true;
+        row.tabIndex = 0;
+        const partyNumber = parties.findIndex(p => p.members.some(m => m.id === id)) + 1;
+        const colors = jobs[member.job] || jobs["손님"];
         row.innerHTML = `
-            <span>
-                ${index + 1}.
-                ${index < 10 ? skillImage("seduce") : ""}
-                ${escapeHTML(member.job)}
-                ${escapeHTML(member.name)}
-            </span>
-
-            <button
-                onclick="moveOrder(${index},-1)"
-                ${index === 0 ? "disabled" : ""}>
-                ↑
-            </button>
-
-            <button
-                onclick="moveOrder(${index},1)"
-                ${index === entryOrder.length - 1
-                    ? "disabled" : ""}>
-                ↓
-            </button>
-        `;
+            <span class="order-grip" title="드래그하여 이동">⠿</span>
+            <span class="order-number">${index + 1}</span>
+            <span class="order-party">${partyNumber}파티</span>
+            <span class="job" style="color:${colors[0]};background:${colors[1]};border-color:${colors[0]}66">${escapeHTML(member.job)}</span>
+            <span class="order-icon">${index < 10 ? skillImage("seduce") : ""}</span>
+            <span class="order-name">${escapeHTML(member.name)}</span>`;
+        row.addEventListener("dragstart", e => {
+            draggedOrderId = id;
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(id));
+            row.classList.add("dragging");
+        });
+        row.addEventListener("dragover", e => {
+            if (draggedOrderId === null || draggedOrderId === id) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
+            row.classList.toggle("drop-before", !after);
+            row.classList.toggle("drop-after", after);
+        });
+        row.addEventListener("dragleave", e => {
+            if (!row.contains(e.relatedTarget)) row.classList.remove("drop-before", "drop-after");
+        });
+        row.addEventListener("drop", e => {
+            e.preventDefault();
+            if (draggedOrderId === null || draggedOrderId === id) return;
+            const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
+            const from = entryOrder.indexOf(draggedOrderId);
+            if (from < 0) return;
+            const [moved] = entryOrder.splice(from, 1);
+            entryOrder.splice(entryOrder.indexOf(id) + (after ? 1 : 0), 0, moved);
+            draggedOrderId = null;
+            saveData();
+            renderOrder();
+            renderParties();
+        });
+        row.addEventListener("dragend", () => {
+            draggedOrderId = null;
+            list.querySelectorAll(".order-row").forEach(r => r.classList.remove("dragging", "drop-before", "drop-after"));
+        });
+        row.addEventListener("keydown", e => {
+            if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+            e.preventDefault();
+            const direction = e.key === "ArrowUp" ? -1 : 1;
+            moveOrder(index, direction);
+            list.children[index + direction]?.focus();
+        });
 
         list.appendChild(row);
 
