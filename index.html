@@ -468,6 +468,13 @@ footer {
 .order-row:focus-visible {outline:2px solid #a99aff;outline-offset:-2px;}
 @media(max-width:520px){.order-row{gap:6px;padding:10px 4px;}.order-number{width:20px;}}
 
+.sound-popup {position:fixed;z-index:9999;background:#202126;border:1px solid #454750;border-radius:8px;padding:10px;width:158px;color:#eee;text-align:center;font-size:12px;box-shadow:0 5px 18px #0008;}
+.sound-popup small {color:#b6bdc9;font-size:11px;}
+.sound-popup .volume-row {display:flex;align-items:center;gap:5px;margin:8px 0;}
+.sound-popup input {width:100%;min-width:0;accent-color:#4285ff;padding:0;}
+.sound-popup button {background:transparent;color:#b6bdc9;padding:4px;}
+.sound-popup .sound-icon {width:18px;height:18px;display:block;}
+.sound-popup .preview-sound {border:1px solid #454750;border-radius:6px;padding:5px 10px;}
 </style>
 </head>
 
@@ -1413,7 +1420,9 @@ function renderTimers() {
 
             timers.push({
                 ...data,
-                muted: true,
+                muted: readVolume(id) === 0,
+                volume: readVolume(id),
+                warned: false,
                 running: false,
                 end: 0,
                 remain: data.duration
@@ -1426,10 +1435,10 @@ function renderTimers() {
             card.innerHTML = `
                 <div class="timer-body">
 
-                    ${data.tools ? `
+                    ${`
                         <div class="timer-tools">
 
-                            <button
+                            <button style="visibility:${data.tools ? "visible" : "hidden"}"
                                 id="repeat-${id}"
                                 class="${data.repeat
                                     ? "active" : ""}"
@@ -1438,15 +1447,10 @@ function renderTimers() {
                                 ⇄
                             </button>
 
-                            <button
-                                id="sound-${id}"
-                                title="소리 켜기" aria-label="소리 켜기" aria-pressed="false"
-                                onclick="toggleSound(${id})">
-                                <img class="sound-icon" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHiSURBVFhH7ZdtS8JQGIafZZovmVbMEiIkKcrsQ/Wln9ef66NfojeSQsLoRQxTpzY12308h9ywnbNMMNgFY5uO7TrPcz8TtfzB0YBmiDm+nxl8IRm+kAxfSMb/FQoGQ5TJ5igcifJPpoOykKZpFAqHaXNrd6pSykKm+UEP9zfseFQqtrhE+4cnlNnOsfNJ8ZShTrv1LZXdY1JGs06vT2UmNg7I/vTdODyHOhCYp8pzmcns5I/ZHuel4hW/wg6E9fQGP5MTSK2lT/mxFKw2uapTPLFsrURDsCgWT5LReKd2q8mvGrYxFFqgrtVmbCku1LLkZChXSJQd7UE1zgtndHtRYJ+J9glQEVEVVAhbLK7WNs8twyrxAMAydXdtax+o8EyJRRgNS0gxR56FnECq+vJIEUvGGXQhLlqlIjWxEDBNk9rGMENCCkEXREWluJgbnoVw83Er7X/2WfuAM1NARQYoC4kbYmLwEsTE6ev2cRaZAk4p5EgFT2OPNiAPtbcKe3OLcQaYInzf63XZayCxorMNx/VaVWnkgeeWoVLY8HAEF1LOkbZVyuNv30ShFlLIFPaj/FZq6v/LIAIhUCpesla78Sdj7warlPWDbHY6NBjI1+7/c5XhC8nwhWT4QjJ8IXeIvgAwet0U3fL+KgAAAABJRU5ErkJggg==">
-                            </button>
+                            <button id="sound-${id}" title="음성 알림 설정" aria-label="음성 알림 설정" onclick="openSound(${id}, this)">${soundIcon(timers[id])}</button>
 
                         </div>
-                    ` : ""}
+                    `}
 
                     <div class="timer-name">
 
@@ -1568,6 +1572,7 @@ function toggleTimer(id) {
     } else {
 
         timer.running = true;
+        timer.warned = false;
         timer.remain = timer.duration;
         timer.end = Date.now() + timer.duration * 1000;
 
@@ -1588,23 +1593,43 @@ function toggleRepeat(id) {
 
 }
 
-function toggleSound(id) {
-
-    const timer = timers[id];
-
-    timer.muted = !timer.muted;
-
-    const soundButton = document.getElementById("sound-" + id);
-    soundButton.innerHTML = timer.muted ? `<img class="sound-icon" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHiSURBVFhH7ZdtS8JQGIafZZovmVbMEiIkKcrsQ/Wln9ef66NfojeSQsLoRQxTpzY12308h9ywnbNMMNgFY5uO7TrPcz8TtfzB0YBmiDm+nxl8IRm+kAxfSMb/FQoGQ5TJ5igcifJPpoOykKZpFAqHaXNrd6pSykKm+UEP9zfseFQqtrhE+4cnlNnOsfNJ8ZShTrv1LZXdY1JGs06vT2UmNg7I/vTdODyHOhCYp8pzmcns5I/ZHuel4hW/wg6E9fQGP5MTSK2lT/mxFKw2uapTPLFsrURDsCgWT5LReKd2q8mvGrYxFFqgrtVmbCku1LLkZChXSJQd7UE1zgtndHtRYJ+J9glQEVEVVAhbLK7WNs8twyrxAMAydXdtax+o8EyJRRgNS0gxR56FnECq+vJIEUvGGXQhLlqlIjWxEDBNk9rGMENCCkEXREWluJgbnoVw83Er7X/2WfuAM1NARQYoC4kbYmLwEsTE6ev2cRaZAk4p5EgFT2OPNiAPtbcKe3OLcQaYInzf63XZayCxorMNx/VaVWnkgeeWoVLY8HAEF1LOkbZVyuNv30ShFlLIFPaj/FZq6v/LIAIhUCpesla78Sdj7warlPWDbHY6NBjI1+7/c5XhC8nwhWT4QjJ8IXeIvgAwet0U3fL+KgAAAABJRU5ErkJggg==">` : `<svg class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>`;
-    soundButton.setAttribute("aria-pressed", String(!timer.muted));
-    soundButton.title = timer.muted ? "소리 켜기" : "소리 끄기";
-    soundButton.setAttribute("aria-label", soundButton.title);
-
-    if (!timer.muted) {
-        prepareAudio();
-    }
-
+function readVolume(id) {
+    try { const v = localStorage.getItem('ht-volume-'+id); return v === null ? 50 : Math.max(0,Math.min(100,Number(v)||0)); } catch(e) { return 50; }
 }
+function soundIcon(timer) { return timer.muted ? `<img class="sound-icon" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHiSURBVFhH7ZdtS8JQGIafZZovmVbMEiIkKcrsQ/Wln9ef66NfojeSQsLoRQxTpzY12308h9ywnbNMMNgFY5uO7TrPcz8TtfzB0YBmiDm+nxl8IRm+kAxfSMb/FQoGQ5TJ5igcifJPpoOykKZpFAqHaXNrd6pSykKm+UEP9zfseFQqtrhE+4cnlNnOsfNJ8ZShTrv1LZXdY1JGs06vT2UmNg7I/vTdODyHOhCYp8pzmcns5I/ZHuel4hW/wg6E9fQGP5MTSK2lT/mxFKw2uapTPLFsrURDsCgWT5LReKd2q8mvGrYxFFqgrtVmbCku1LLkZChXSJQd7UE1zgtndHtRYJ+J9glQEVEVVAhbLK7WNs8twyrxAMAydXdtax+o8EyJRRgNS0gxR56FnECq+vJIEUvGGXQhLlqlIjWxEDBNk9rGMENCCkEXREWluJgbnoVw83Er7X/2WfuAM1NARQYoC4kbYmLwEsTE6ev2cRaZAk4p5EgFT2OPNiAPtbcKe3OLcQaYInzf63XZayCxorMNx/VaVWnkgeeWoVLY8HAEF1LOkbZVyuNv30ShFlLIFPaj/FZq6v/LIAIhUCpesla78Sdj7warlPWDbHY6NBjI1+7/c5XhC8nwhWT4QjJ8IXeIvgAwet0U3fL+KgAAAABJRU5ErkJggg==">` : `<svg class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>`; }
+function alarmText(timer) {
+    const name = timer.name.replace(/\s*\([12]\)$/, '').replace(/^개인 유혹.*$/, '개인 유혹').replace(/^좌팔.*$/, '좌팔 버프해제');
+    return name + ' 10초 전';
+}
+function speakTimer(timer) {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+    const u = new SpeechSynthesisUtterance(alarmText(timer));
+    u.lang = 'ko-KR'; u.volume = timer.volume / 100;
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ko'));
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+}
+let soundPopup;
+function closeSound() { if(soundPopup) soundPopup.remove(); soundPopup = null; }
+function openSound(id, anchor) {
+    const same = soundPopup && soundPopup.dataset.id === String(id);
+    closeSound(); if(same) return;
+    const timer = timers[id];
+    soundPopup = document.createElement('div'); soundPopup.className = 'sound-popup'; soundPopup.dataset.id = id;
+    soundPopup.innerHTML = `<div>종료 10초 전 알림<br><small>(나에게만 적용됩니다)</small></div><div class="volume-row"><button type="button" aria-label="음소거" class="mute-toggle">${soundIcon(timer)}</button><input type="range" min="0" max="100" value="${timer.volume}" aria-label="볼륨"></div><button class="preview-sound" type="button">♧ 미리듣기</button>`;
+    document.body.appendChild(soundPopup);
+    const slider = soundPopup.querySelector('input'); const mute = soundPopup.querySelector('.mute-toggle');
+    function change(v) { timer.volume = Number(v); timer.muted = !timer.volume; slider.value = timer.volume; anchor.innerHTML = soundIcon(timer); mute.innerHTML = soundIcon(timer); try {localStorage.setItem('ht-volume-'+id,timer.volume);}catch(e){} }
+    slider.oninput = () => change(slider.value);
+    mute.onclick = () => change(timer.volume ? 0 : 50);
+    soundPopup.querySelector('.preview-sound').onclick = () => { if(timer.volume) speakTimer(timer); };
+    const r = anchor.getBoundingClientRect(); const w = soundPopup.offsetWidth; const h = soundPopup.offsetHeight;
+    soundPopup.style.left = Math.max(4,Math.min(innerWidth-w-4,r.right-w))+'px';
+    soundPopup.style.top = Math.max(4,r.bottom+h+5<innerHeight?r.bottom+5:r.top-h-5)+'px';
+}
+document.addEventListener('click', e => { if(soundPopup && !soundPopup.contains(e.target) && !e.target.closest('[id^="sound-"]')) closeSound(); });
+window.addEventListener('resize',closeSound); window.addEventListener('scroll',closeSound,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSound();});
 
 function updateTimer(id) {
 
@@ -1654,14 +1679,15 @@ function tick() {
             Math.ceil((timer.end - now) / 1000)
         );
 
+        if (timer.remain > 0 && timer.remain <= 10 && !timer.warned) {
+            timer.warned = true;
+            if (!timer.muted) speakTimer(timer);
+        }
         if (timer.remain <= 0) {
-
-            if (!timer.muted) {
-                playAlarm();
-            }
 
             if (timer.repeat) {
 
+                timer.warned = false;
                 const period = timer.duration * 1000;
 
                 timer.end +=
