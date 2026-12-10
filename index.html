@@ -138,6 +138,9 @@ h2 {
     margin-bottom: 6px;
 }
 
+.seduce-marker { display: inline-flex; align-items: center; flex-shrink: 0; }
+.seduce-marker .skill-icon { width: 18px; height: 18px; }
+
 .member-name {
     flex: 1;
     font-size: 13px;
@@ -458,7 +461,7 @@ footer {
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V1.4
+        KG STUDIO · HORNTAIL TEST V1.5
     </footer>
 
 </main>
@@ -817,6 +820,9 @@ function formatTime(seconds) {
 
 function renderParties() {
 
+    syncEntryOrder();
+    const seduceTargets = new Set(entryOrder.slice(0, 10));
+
     const container =
         document.getElementById("parties");
 
@@ -867,6 +873,8 @@ function renderParties() {
                             ">
                             ${escapeHTML(member.job)}
                         </span>
+
+                        ${seduceTargets.has(member.id) ? `<span class="seduce-marker" title="유혹 대상">${skillImage("seduce")}</span>` : ""}
 
                         <span class="member-name">
                             ${escapeHTML(member.name)}
@@ -1002,8 +1010,7 @@ document.addEventListener("click", e => {
 
 /* 입장순서 설정 */
 
-function openOrder() {
-
+function syncEntryOrder() {
     const members = parties.flatMap(p => p.members);
 
     const ids = members.map(m => m.id);
@@ -1019,6 +1026,12 @@ function openOrder() {
         }
 
     });
+
+}
+
+function openOrder() {
+
+    syncEntryOrder();
 
     renderOrder();
 
@@ -1047,6 +1060,7 @@ function renderOrder() {
         row.innerHTML = `
             <span>
                 ${index + 1}.
+                ${index < 10 ? skillImage("seduce") : ""}
                 ${escapeHTML(member.job)}
                 ${escapeHTML(member.name)}
             </span>
@@ -1089,6 +1103,7 @@ function moveOrder(index, direction) {
         [entryOrder[target], entryOrder[index]];
 
     renderOrder();
+    renderParties();
 
 }
 
