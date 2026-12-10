@@ -458,7 +458,7 @@ footer {
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V1.2
+        KG STUDIO · HORNTAIL TEST V1.4
     </footer>
 
 </main>
@@ -513,7 +513,9 @@ footer {
 const ICONS = {
     gongmu: "./gongmu.png?v=12",
     dispel: "./dispel.png?v=12",
-    seduce: "./seduce.png?v=12"
+    seduce: "./seduce.png?v=12",
+    threat: "./threat.png?v=13",
+    wyvern: "./wyvern.png?v=14"
 };
 
 function skillImage(type) {
@@ -1188,21 +1190,21 @@ const groups = [
             {
                 name: "다크와이번 (1)",
                 duration: 50,
-                emoji: "🐉",
+                icon: "wyvern",
                 repeat: false,
                 tools: true
             },
             {
                 name: "다크와이번 (2)",
                 duration: 50,
-                emoji: "🐉",
+                icon: "wyvern",
                 repeat: false,
                 tools: true
             },
             {
                 name: "위협",
                 duration: 60,
-                emoji: "☠",
+                icon: "threat",
                 repeat: true,
                 tools: true
             }
