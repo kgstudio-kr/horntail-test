@@ -501,7 +501,7 @@ footer {
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V2.9
+        KG STUDIO · HORNTAIL TEST V3.2
     </footer>
 
 </main>
@@ -616,7 +616,7 @@ Object.keys(jobs).forEach(job => {
 function uid() {
     return crypto.randomUUID
         ? crypto.randomUUID()
-        : Date.now() + "-" + Math.random();
+        : (Date.now()+(window.htClockOffset||0)) + "-" + Math.random();
 }
 
 /* 원정대 저장 */
@@ -630,30 +630,9 @@ let parties = [
 
 let entryOrder = [];
 
-try {
 
-    const saved = JSON.parse(
-        localStorage.getItem("kg-horntail-v1")
-    );
 
-    if (saved && Array.isArray(saved.parties)) {
-        parties = saved.parties;
-        entryOrder = saved.entryOrder || [];
-    }
-
-} catch (e) {}
-
-function saveData() {
-
-    localStorage.setItem(
-        "kg-horntail-v1",
-        JSON.stringify({
-            parties,
-            entryOrder
-        })
-    );
-
-}
+function saveData() { if(window.htSave) window.htSave(); }
 
 function escapeHTML(value) {
 
@@ -673,6 +652,7 @@ function escapeHTML(value) {
 /* 파티 관리 */
 
 function addParty() {
+ if(!window.htHost) return;
 
     if (parties.length >= 5) {
         alert("최대 5파티까지 가능합니다.");
@@ -689,6 +669,7 @@ function addParty() {
 }
 
 function removeParty(p) {
+ if(!window.htHost) return;
 
     if (!confirm("파티를 삭제하시겠습니까?")) {
         return;
@@ -710,6 +691,7 @@ let openedMenu = "";
 
 let addingParty = -1;
 function addMember(p) {
+ if(!window.htHost) return;
     if (!parties[p] || parties[p].members.length >= 6) return;
     addingParty = p;
     openedMenu = "";
@@ -727,6 +709,7 @@ function nextMemberName() {
     return "파티원" + n;
 }
 function submitInline(e, p) {
+ if(!window.htHost) return;
     e.preventDefault();
     const name = document.getElementById("inlineName").value.trim();
     const job = document.getElementById("inlineJob").value;
@@ -736,6 +719,7 @@ function submitInline(e, p) {
 }
 
 function openMember(p, m = -1) {
+ if(!window.htHost) return;
 
     if (m === -1 && parties[p].members.length >= 6) {
         alert("파티당 최대 6명입니다.");
@@ -774,6 +758,7 @@ function openMember(p, m = -1) {
 }
 
 function saveMember() {
+ if(!window.htHost) return;
 
     const name = nameInput.value.trim();
     const job = jobSelect.value;
@@ -820,6 +805,7 @@ nameInput.addEventListener("keydown", e => {
 });
 
 function deleteMember(p, m) {
+ if(!window.htHost) return;
 
     if (!confirm("파티원을 삭제하시겠습니까?")) {
         return;
@@ -834,6 +820,7 @@ function deleteMember(p, m) {
 }
 
 function toggleMenu(p, m) {
+ if(!window.htHost) return;
 
     const key = p + "-" + m;
 
@@ -844,12 +831,13 @@ function toggleMenu(p, m) {
 }
 
 function toggleDeath(p, m) {
+ if(!window.htHost) return;
 
     const member = parties[p].members[m];
 
     prepareAudio();
     member.dead = !member.dead;
-    member.deathEnd = member.dead ? Date.now() + 900000 : 0;
+    member.deathEnd = member.dead ? (Date.now()+(window.htClockOffset||0)) + 900000 : 0;
     member.warn2 = false;
     member.warn1 = false;
 
@@ -858,14 +846,14 @@ function toggleDeath(p, m) {
 }
 
 function deathLabel(member) {
-    const remain = Math.ceil((member.deathEnd - Date.now()) / 1000);
+    const remain = Math.ceil((member.deathEnd - (Date.now()+(window.htClockOffset||0))) / 1000);
     return remain > 0 ? formatTime(remain) : "시간 초과";
 }
 
 function guestAlarm(minutes) { playVoice(`손님 살리기 ${minutes}분 전`, 100); }
 
 function updateDeaths() {
-    const now = Date.now();
+    const now = (Date.now()+(window.htClockOffset||0));
     let changed = false;
     parties.forEach(party => party.members.forEach(member => {
         if (!member.dead) return;
@@ -887,16 +875,17 @@ function updateDeaths() {
             guestAlarm(2);
         }
     }));
-    if (changed) saveData();
+    
 }
 
 /* 비숍 리저렉션 */
 
 function resurrection(p, m) {
+ if(!window.htHost) return;
 
     const member = parties[p].members[m];
 
-    if (member.resEnd > Date.now()) {
+    if (member.resEnd > (Date.now()+(window.htClockOffset||0))) {
 
         if (!confirm("리저렉션을 초기화할까요?")) {
             return;
@@ -906,7 +895,7 @@ function resurrection(p, m) {
 
     } else {
 
-        member.resEnd = Date.now() + 1800 * 1000;
+        member.resEnd = (Date.now()+(window.htClockOffset||0)) + 1800 * 1000;
 
     }
 
@@ -1097,7 +1086,7 @@ function updateResurrection() {
             if (!button) return;
 
             const remain =
-                (member.resEnd - Date.now()) / 1000;
+                (member.resEnd - (Date.now()+(window.htClockOffset||0))) / 1000;
 
             button.textContent = remain > 0
                 ? "✨ 리저렉션 " + formatTime(remain)
@@ -1203,6 +1192,7 @@ function renderOrder() {
             if (!row.contains(e.relatedTarget)) row.classList.remove("drop-before", "drop-after");
         });
         row.addEventListener("drop", e => {
+ if(!window.htHost) return;
             e.preventDefault();
             if (draggedOrderId === null || draggedOrderId === id) return;
             const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
@@ -1240,6 +1230,7 @@ function renderOrder() {
 }
 
 function moveOrder(index, direction) {
+ if(!window.htHost) return;
 
     const target = index + direction;
 
@@ -1552,6 +1543,7 @@ function playAlarm() {
 /* 타이머 작동 */
 
 function toggleTimer(id) {
+ if(!window.htHost) return;
 
     prepareAudio();
 
@@ -1568,15 +1560,17 @@ function toggleTimer(id) {
         timer.running = true;
         timer.warned = false;
         timer.remain = timer.duration;
-        timer.end = Date.now() + timer.duration * 1000;
+        timer.end = (Date.now()+(window.htClockOffset||0)) + timer.duration * 1000;
 
     }
 
     updateTimer(id);
+    saveData();
 
 }
 
 function toggleRepeat(id) {
+ if(!window.htHost) return;
 
     const timer = timers[id];
 
@@ -1584,6 +1578,7 @@ function toggleRepeat(id) {
 
     document.getElementById("repeat-" + id)
         .classList.toggle("active", timer.repeat);
+    saveData();
 
 }
 
@@ -1664,7 +1659,7 @@ function updateTimer(id) {
 
 function tick() {
 
-    const now = Date.now();
+    const now = (Date.now()+(window.htClockOffset||0));
 
     timers.forEach((timer, id) => {
 
@@ -1723,5 +1718,7 @@ setInterval(tick, 200);
 
 </script>
 
-</body>
+<style>#htbar{position:sticky;top:0;z-index:999;background:#292a2e;padding:12px;display:flex;gap:12px;align-items:center;justify-content:center;color:white;flex-wrap:wrap}#htbar a{color:#b5aaff}#htbar button{background:#6254ed;color:white;border:0;border-radius:6px;padding:8px}body:not(.ht-host) button[onclick]:not([onclick^="openSound"]):not([onclick^="openOrder"]):not([onclick*=".close()"]){opacity:.45;pointer-events:none}body:not(.ht-host) .order-row{cursor:default}</style>
+<div id="htbar"><a href="index.html">← 방 목록</a><strong id="htstatus">서버 연결 중...</strong><button id="htcopy">초대 링크 복사</button></div>
+<script type="module" src="room-sync.js"></script></body>
 </html>
