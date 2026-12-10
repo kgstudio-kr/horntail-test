@@ -496,6 +496,7 @@ footer {
         </button>
     </div>
 
+    <button type="button" class="order-button" onclick="openSoundGuest()" style="margin-bottom:12px">🔊 손님 음성 설정</button>
     <div class="parties" id="parties"></div>
 
     <div id="timerGroups"></div>
@@ -506,6 +507,9 @@ footer {
 
 </main>
 
+<dialog id="guestSoundDialog" style="max-width:90vw;width:340px">
+<h3>손님 음성 설정</h3><p style="color:#aab0bd;font-size:12px">나에게만 적용됩니다. 0%는 음소거입니다.</p>
+<div style="margin:16px 0"><label for="guestVolume2">손님 살리기 2분 전 <span id="guestValue2" style="float:right"></span></label><input id="guestVolume2" type="range" min="0" max="100" step="1" style="width:100%;accent-color:#6254ed"><button type="button" id="guestPreview2">미리듣기</button></div><div style="margin:16px 0"><label for="guestVolume1">손님 살리기 1분 전 <span id="guestValue1" style="float:right"></span></label><input id="guestVolume1" type="range" min="0" max="100" step="1" style="width:100%;accent-color:#6254ed"><button type="button" id="guestPreview1">미리듣기</button></div><div class="dialog-buttons"><button type="button" class="primary" onclick="guestSoundDialog.close()">완료</button></div></dialog>
 <dialog id="memberDialog">
 
     <h3 id="dialogTitle">파티원 추가</h3>
@@ -850,7 +854,7 @@ function deathLabel(member) {
     return remain > 0 ? formatTime(remain) : "시간 초과";
 }
 
-function guestAlarm(minutes) { playVoice(`손님 살리기 ${minutes}분 전`, 100); }
+function guestAlarm(minutes) { playVoice(`손님 살리기 ${minutes}분 전`, guestVolume(minutes)); }
 
 function updateDeaths() {
     const now = (Date.now()+(window.htClockOffset||0));
@@ -1582,6 +1586,20 @@ function toggleRepeat(id) {
 
 }
 
+function guestVolume(minutes) {
+    try { const v = localStorage.getItem('ht-volume-guest'+minutes); return v === null ? 100 : Math.max(0,Math.min(100,Number(v)||0)); } catch(e) { return 100; }
+}
+function openSoundGuest() {
+    const d = document.getElementById('guestSoundDialog');
+    for (const m of [2,1]) {
+        const slider = document.getElementById('guestVolume'+m);
+        const label = document.getElementById('guestValue'+m);
+        slider.value = guestVolume(m); label.textContent = slider.value+'%';
+        slider.oninput = () => { label.textContent = slider.value+'%'; try { localStorage.setItem('ht-volume-guest'+m,slider.value); } catch(e) {} };
+        document.getElementById('guestPreview'+m).onclick = () => guestAlarm(m);
+    }
+    d.showModal();
+}
 function readVolume(id) {
     try { const v = localStorage.getItem('ht-volume-'+id); return v === null ? 50 : Math.max(0,Math.min(100,Number(v)||0)); } catch(e) { return 50; }
 }
