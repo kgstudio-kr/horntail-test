@@ -476,6 +476,17 @@ footer {
 .sound-popup .sound-icon {width:18px;height:18px;display:block;}
 .sound-popup .preview-sound {border:1px solid #454750;border-radius:6px;padding:5px 10px;}
 .skill-icon{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:5px;image-rendering:pixelated}
+
+.job-picker{position:relative;margin:6px 0 14px;min-width:0;}
+.inline-fields .job-picker{width:35%;min-width:65px;flex-shrink:0}
+.job-picker select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0}
+.job-trigger{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-height:40px;padding:7px;background:#34353a;border:1px solid #55565d;border-radius:6px;color:white}
+.job-trigger:focus-visible{outline:2px solid #8172ff}
+.job-picker .job{display:inline-block;white-space:nowrap;font-size:12px;padding:3px 5px;border:1px solid;border-radius:4px}
+.job-options{position:absolute;top:calc(100% + 3px);left:0;min-width:100%;width:max-content;max-height:230px;overflow-y:auto;z-index:1000;background:#292a2e;border:1px solid #55565d;border-radius:7px;padding:4px;box-shadow:0 6px 16px #0008}
+.job-options[hidden]{display:none}
+.job-option{display:block;width:100%;text-align:left;background:transparent;padding:5px 8px;border:0;border-radius:4px}
+.job-option:hover,.job-option:focus-visible{background:#41424a}
 </style>
 </head>
 
@@ -618,6 +629,24 @@ Object.keys(jobs).forEach(job => {
 
 });
 
+
+function enhanceJobPicker(select) {
+    if (!select || select.parentElement.classList.contains('job-picker')) return;
+    const wrap=document.createElement('div'); wrap.className='job-picker';
+    select.before(wrap); wrap.append(select); select.tabIndex=-1;
+    const trigger=document.createElement('button'); trigger.type='button'; trigger.className='job-trigger'; trigger.setAttribute('aria-label','직업 선택'); trigger.setAttribute('aria-expanded','false');
+    const menu=document.createElement('div'); menu.className='job-options'; menu.hidden=true;
+    const badge=(job)=>{const el=document.createElement('span'); el.className='job'; const c=jobs[job]||jobs['손님']; el.style.color=c[0]; el.style.background=c[1]; el.style.borderColor=c[0]+'66'; el.textContent=job; return el;};
+    const refresh=()=>{trigger.replaceChildren(badge(select.value),document.createTextNode(menu.hidden?'⌄':'⌃')); trigger.setAttribute('aria-expanded',String(!menu.hidden));};
+    const close=()=>{menu.hidden=true;refresh();};
+    for(const job of Object.keys(jobs)){const b=document.createElement('button');b.type='button';b.className='job-option';b.append(badge(job));b.onclick=()=>{if(!window.htHost)return;select.value=job;select.dispatchEvent(new Event('change',{bubbles:true}));close();trigger.focus();};menu.append(b);}
+    trigger.onclick=()=>{if(!window.htHost)return;menu.hidden=!menu.hidden;refresh();};
+    wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget))close();});
+    wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopPropagation();close();trigger.focus();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(menu.hidden){menu.hidden=false;refresh();}const opts=[...menu.children];const i=opts.indexOf(document.activeElement);opts[(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length].focus();}});
+    select.addEventListener('change',refresh); wrap.append(trigger,menu); select.refreshJobPicker=refresh;refresh();
+}
+enhanceJobPicker(jobSelect);
+
 function uid() {
     return crypto.randomUUID
         ? crypto.randomUUID()
@@ -757,6 +786,7 @@ function openMember(p, m = -1) {
 
     renderParties();
 
+    jobSelect.refreshJobPicker();
     memberDialog.showModal();
     nameInput.focus();
 
@@ -1074,6 +1104,7 @@ function renderParties() {
     document.getElementById("total").textContent =
         "총 " + total + "명";
 
+    enhanceJobPicker(document.getElementById("inlineJob"));
     updateResurrection();
     updateDeaths();
     saveData();
