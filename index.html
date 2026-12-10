@@ -164,6 +164,8 @@ h2 {
     font-weight: bold;
 }
 
+.death-icon { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; margin-right: 4px; image-rendering: pixelated; }
+
 .dead-button {
     background: #87363c;
 }
@@ -435,6 +437,12 @@ footer {
         font-size: 18px;
     }
 }
+ .inline-add {border:1px solid #6358f5;border-radius:12px;padding:10px;margin-top:8px;}
+.inline-fields,.inline-actions {display:flex;gap:8px;}
+.inline-fields select {width:35%;min-width:65px;}
+.inline-fields input {flex:1;min-width:0;width:0;}
+.inline-fields input:focus {outline:2px solid #6358f5;outline-offset:-2px;}
+.inline-actions button {flex:1;padding:10px 4px;}
 </style>
 </head>
 
@@ -461,7 +469,7 @@ footer {
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V1.6
+        KG STUDIO · HORNTAIL TEST V1.8
     </footer>
 
 </main>
@@ -653,6 +661,7 @@ function removeParty(p) {
         return;
     }
 
+    addingParty = -1;
     parties.splice(p, 1);
     openedMenu = "";
 
@@ -666,15 +675,31 @@ let openedMenu = "";
 
 /* 파티원 추가 및 수정 */
 
+let addingParty = -1;
 function addMember(p) {
-    const party = parties[p];
-    if (!party || party.members.length >= 6) return;
-    const used = new Set(parties.flatMap(p => p.members).map(m => m.name));
-    let n = 1;
-    while (used.has("파티원 " + n)) n++;
-    party.members.push({id: uid(), name: "파티원 " + n, job: "나로", dead: false, resEnd: 0});
+    if (!parties[p] || parties[p].members.length >= 6) return;
+    addingParty = p;
     openedMenu = "";
     renderParties();
+    const input = document.getElementById("inlineName");
+    input.focus(); input.select();
+}
+function cancelAdd() { addingParty = -1; renderParties(); }
+function nextMemberName() {
+    const used = new Set(parties.flatMap(p => p.members).map(m => m.name.replace(/\s/g, "")));
+    let n = parties.flatMap(p => p.members).length + 1;
+    if (n > 30 || used.has("파티원" + n)) {
+        n = 1; while (used.has("파티원" + n) && n <= 30) n++;
+    }
+    return "파티원" + n;
+}
+function submitInline(e, p) {
+    e.preventDefault();
+    const name = document.getElementById("inlineName").value.trim();
+    const job = document.getElementById("inlineJob").value;
+    if (!name || !parties[p] || parties[p].members.length >= 6) return;
+    parties[p].members.push({id: uid(), name, job, dead: false, resEnd: 0});
+    addingParty = -1; renderParties();
 }
 
 function openMember(p, m = -1) {
@@ -684,6 +709,7 @@ function openMember(p, m = -1) {
         return;
     }
 
+    addingParty = -1;
     editParty = p;
     editMember = m;
     openedMenu = "";
@@ -831,6 +857,9 @@ function formatTime(seconds) {
 
 function renderParties() {
 
+    const oldName = document.getElementById("inlineName");
+    const oldJob = document.getElementById("inlineJob");
+    const draft = oldName && oldJob && addingParty >= 0 && oldName.closest("form").dataset.party === String(addingParty) ? {name:oldName.value,job:oldJob.value} : null;
     syncEntryOrder();
     const seduceTargets = new Set(entryOrder.slice(0, 10));
 
@@ -904,7 +933,7 @@ function renderParties() {
 
                         ${member.dead
                             ? "✚ 부활"
-                            : "🪦 사망"}
+                            : `<img class="death-icon" src="data:image/png;base64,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" alt="">사망`}
 
                     </button>
 
@@ -939,7 +968,12 @@ function renderParties() {
 
         if (party.members.length < 6) {
 
-            html += `
+            if (addingParty === p) {
+                html += `<form class="inline-add" data-party="${p}" onsubmit="submitInline(event,${p})">
+                    <div class="inline-fields"><select id="inlineJob" aria-label="직업">${Object.keys(jobs).map(j => `<option ${j === (draft ? draft.job : "나로") ? "selected" : ""}>${escapeHTML(j)}</option>`).join("")}</select><input id="inlineName" aria-label="닉네임" maxlength="30" required value="${escapeHTML(draft ? draft.name : nextMemberName())}"></div>
+                    <div class="inline-actions"><button type="button" onclick="cancelAdd()">× 취소</button><button type="submit" class="primary">✓ 추가</button></div>
+                </form>`;
+            } else html += `
                 <button class="add-member"
                     onclick="addMember(${p})">
                     ＋ 파티원 추가
