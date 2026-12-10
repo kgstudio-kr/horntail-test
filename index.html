@@ -866,8 +866,7 @@ function guestAlarm(minutes) {
     playAlarm();
     if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
         const speech = new SpeechSynthesisUtterance(`손님 살리기 ${minutes}분 전`);
-        applySoftKoreanVoice(speech);
-        window.speechSynthesis.speak(speech);
+        if (applySoftKoreanVoice(speech)) window.speechSynthesis.speak(speech);
     }
 }
 
@@ -1604,17 +1603,19 @@ function alarmText(timer) {
 }
 function applySoftKoreanVoice(u) {
     u.lang = 'ko-KR';
-    u.pitch = 1.15;
-    u.rate = 0.96;
-    const voices = window.speechSynthesis.getVoices().filter(v => /^ko(?:-|_|$)/i.test(v.lang));
-    const preferred = voices.find(v => /sunhi|선희|heami|해미|yuna|유나|female|여성|jimin|지민/i.test(v.name));
-    const voice = preferred || voices.find(v => /google/i.test(v.name)) || voices[0];
-    if (voice) u.voice = voice;
+    u.pitch = 1;
+    u.rate = 1.02;
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => /sun\s*hi|선희/i.test(v.name + ' ' + v.voiceURI) && /^ko(?:-|_|$)/i.test(v.lang));
+    if (voice) { u.voice = voice; return true; }
+    return false;
 }
+if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 function speakTimer(timer) {
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
     const u = new SpeechSynthesisUtterance(alarmText(timer));
-    applySoftKoreanVoice(u); u.volume = timer.volume / 100;
+    if (!applySoftKoreanVoice(u)) { playAlarm(); return; }
+    u.volume = timer.volume / 100;
     speechSynthesis.speak(u);
 }
 let soundPopup;
@@ -1630,7 +1631,7 @@ function openSound(id, anchor) {
     function change(v) { timer.volume = Number(v); timer.muted = !timer.volume; slider.value = timer.volume; anchor.innerHTML = soundIcon(timer); mute.innerHTML = soundIcon(timer); try {localStorage.setItem('ht-volume-'+id,timer.volume);}catch(e){} }
     slider.oninput = () => change(slider.value);
     mute.onclick = () => change(timer.volume ? 0 : 50);
-    soundPopup.querySelector('.preview-sound').onclick = () => { if(timer.volume) speakTimer(timer); };
+    soundPopup.querySelector('.preview-sound').onclick = () => { if(timer.volume) { if (!applySoftKoreanVoice(new SpeechSynthesisUtterance(''))) { alert('Microsoft SunHi 음성을 사용할 수 없습니다. Edge에서 한국어 SunHi 음성이 제공되는지 확인해 주세요.'); return; } speakTimer(timer); } };
     const r = anchor.getBoundingClientRect(); const w = soundPopup.offsetWidth; const h = soundPopup.offsetHeight;
     soundPopup.style.left = Math.max(4,Math.min(innerWidth-w-4,r.right-w))+'px';
     soundPopup.style.top = Math.max(4,r.bottom+h+5<innerHeight?r.bottom+5:r.top-h-5)+'px';
