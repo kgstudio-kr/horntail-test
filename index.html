@@ -3,641 +3,713 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KG STUDIO | 혼테일 TEST</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KG STUDIO | 혼테일 타이머</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #191919;
-  color: #fff;
-  font-family: "Malgun Gothic", sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#191919;
+ color:#fff;
+ font-family:"맑은 고딕",Arial,sans-serif;
 }
-header {
-  padding: 20px 28px;
-  border-bottom: 1px solid #383838;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+header{
+ padding:20px 28px;
+ border-bottom:1px solid #393939;
+ background:#121212;
+ color:#ffbd24;
+ font-size:22px;
+ font-weight:bold;
+ letter-spacing:2px;
 }
-.logo {
-  color: #ffbf24;
-  font-size: 23px;
-  font-weight: bold;
-  letter-spacing: 2px;
+main{
+ max-width:1450px;
+ margin:auto;
+ padding:25px;
 }
-.version { color: #999; font-size: 12px; }
-main {
-  max-width: 1450px;
-  margin: auto;
-  padding: 25px;
+h2,h3{text-align:center}
+h2{font-size:22px}
+h3{font-size:19px;margin:24px 0 15px}
+button,input,select{font:inherit}
+button{
+ cursor:pointer;
+ border:0;
+ color:white;
+ border-radius:7px;
+ background:#393a40;
+ padding:9px 13px;
 }
-h2 { text-align: center; font-size: 23px; }
-h3 { text-align: center; margin: 22px 0 15px; }
-button, input, select {
-  font-family: inherit;
-  font-size: 14px;
+button:hover{filter:brightness(1.2)}
+input,select{
+ background:#35363c;
+ color:white;
+ border:1px solid #555;
+ border-radius:5px;
+ padding:8px;
+ min-width:0;
 }
-button {
-  border: 0;
-  border-radius: 7px;
-  background: #3a3b40;
-  color: white;
-  padding: 10px;
-  cursor: pointer;
+.heading{position:relative}
+.heading small{
+ font-size:14px;
+ color:#929eaf;
+ font-weight:normal;
 }
-button:hover { filter: brightness(1.2); }
-.primary { background: #6558ff; }
-.danger { color: #ff5252; }
-.party-area {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-  align-items: stretch;
+.order{
+ position:absolute;
+ right:0;
+ top:0;
+ background:#884bff;
+ font-size:13px;
 }
-.party {
-  width: 245px;
-  min-height: 220px;
-  padding: 12px;
-  background: #292a2f;
-  border-radius: 12px;
+.parties{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ align-items:stretch;
+ gap:12px;
 }
-.party-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
+.party{
+ width:246px;
+ min-height:210px;
+ background:#292a2f;
+ border-radius:12px;
+ padding:10px;
 }
-.count { color: #8893a4; font-size: 12px; }
-.member {
-  position: relative;
-  padding: 8px;
-  margin-bottom: 8px;
-  background: #25262b;
-  border: 1px solid #45464e;
-  border-radius: 8px;
+.party-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ font-weight:bold;
+ margin-bottom:10px;
 }
-.member-head {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  margin-bottom: 8px;
+.party-head small{color:#8792a6}
+.remove{
+ background:transparent;
+ color:#9299a5;
+ padding:2px 6px;
 }
-.nickname {
-  flex: 1;
-  overflow-wrap: anywhere;
-  font-size: 14px;
+.member{
+ border:1px solid #44454b;
+ border-radius:8px;
+ padding:8px;
+ margin-bottom:7px;
+ background:#25262b;
+ position:relative;
 }
-.job {
-  padding: 3px 6px;
-  border: 1px solid;
-  border-radius: 4px;
-  font-size: 12px;
-  white-space: nowrap;
+.member-head{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ margin-bottom:7px;
 }
-.member button.action {
-  width: 100%;
-  margin-top: 4px;
+.job{
+ font-size:11px;
+ padding:3px 5px;
+ border:1px solid currentColor;
+ border-radius:4px;
 }
-.dead {
-  border-color: #a33;
-  opacity: .7;
+.name{
+ flex:1;
+ overflow-wrap:anywhere;
+ font-size:14px;
 }
-.dead .nickname {
-  text-decoration: line-through;
-  color: #ff5555;
+.menu-btn{
+ background:transparent;
+ padding:0 5px;
+ color:#9399a6;
 }
-.add-member {
-  width: 100%;
-  border: 1px dashed #484950;
-  background: transparent;
-  color: #929aaa;
+.member-action{
+ width:100%;
+ margin-top:5px;
+ font-size:13px;
 }
-.add-party {
-  width: 245px;
-  min-height: 220px;
-  background: #202020;
-  color: #8893a4;
-  font-size: 16px;
+.dead{opacity:.55}
+.dead .name{text-decoration:line-through}
+.add-member{
+ width:100%;
+ background:transparent;
+ border:1px dashed #484951;
+ color:#929bad;
+ font-size:12px;
 }
-.menu-wrap { position: relative; }
-.dots {
-  padding: 0 5px;
-  background: transparent;
-  color: #929aaa;
-  font-size: 20px;
+.add-party{
+ width:246px;
+ min-height:210px;
+ background:#202020;
+ color:#8994a6;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
 }
-.dropdown {
-  position: absolute;
-  right: 0;
-  top: 25px;
-  z-index: 10;
-  width: 110px;
-  padding: 5px;
-  background: #303137;
-  border: 1px solid #555;
-  border-radius: 8px;
-  box-shadow: 0 8px 20px #0005;
+.add-party span{font-size:30px}
+.edit-menu{
+ position:absolute;
+ right:5px;
+ top:35px;
+ background:#292a30;
+ border:1px solid #555;
+ border-radius:8px;
+ z-index:10;
+ padding:5px;
+ width:110px;
+ box-shadow:0 8px 20px #0005;
 }
-.dropdown button {
-  width: 100%;
-  text-align: left;
-  background: transparent;
+.edit-menu button{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:transparent;
 }
-.timer-section {
-  max-width: 1050px;
-  margin: 25px auto;
+.timer-section{
+ max-width:930px;
+ margin:25px auto;
 }
-.timer-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+.timer-grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:15px;
 }
-.timer {
-  display: flex;
-  background: #292a2f;
-  border: 1px solid #45464e;
-  border-radius: 14px;
-  overflow: hidden;
-  min-height: 110px;
-  box-shadow: 0 12px 24px #0003;
+.timer{
+ display:flex;
+ background:#292a2f;
+ border:1px solid #484950;
+ border-radius:15px;
+ overflow:hidden;
+ min-height:102px;
+ box-shadow:0 10px 25px #0003;
 }
-.timer-info {
-  flex: 1;
-  padding: 12px 6px;
-  text-align: center;
+.timer-main{
+ flex:1;
+ min-width:0;
+ padding:12px 5px;
+ position:relative;
+ text-align:center;
 }
-.timer-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  gap: 4px;
+.timer-name{
+ font-size:14px;
+ font-weight:bold;
+ padding:0 20px;
 }
-.timer-top button {
-  background: transparent;
-  padding: 3px;
-  color: #888;
+.time{
+ font-family:Consolas,monospace;
+ font-size:43px;
+ font-weight:bold;
+ font-style:italic;
+ letter-spacing:-2px;
+ margin-top:8px;
+ font-variant-numeric:tabular-nums;
 }
-.timer-top button.active { color: #ffbf24; }
-.time {
-  font-family: Consolas, monospace;
-  font-size: 42px;
-  font-weight: bold;
-  margin-top: 8px;
-  font-variant-numeric: tabular-nums;
+.start{
+ width:72px;
+ border-radius:0;
+ background:#6357f5;
+ font-weight:bold;
 }
-.timer-start {
-  width: 75px;
-  border-radius: 0;
-  background: #6558ff;
-  font-weight: bold;
+.repeat,.sound{
+ position:absolute;
+ top:9px;
+ padding:2px;
+ background:transparent;
+ font-size:16px;
+ color:#687080;
 }
-dialog {
-  width: 330px;
-  max-width: 95%;
-  border: 1px solid #555;
-  border-radius: 12px;
-  padding: 22px;
-  background: #292a2f;
-  color: white;
+.repeat{left:9px}
+.sound{right:9px}
+.active{color:white}
+.warning{color:#ffca38}
+.danger{color:#ff5050}
+dialog{
+ background:#292a30;
+ color:white;
+ border:1px solid #555;
+ border-radius:12px;
+ width:330px;
+ max-width:90vw;
+ padding:22px;
 }
-dialog::backdrop { background: #0009; }
-input, select {
-  width: 100%;
-  background: #202126;
-  color: white;
-  border: 1px solid #555;
-  border-radius: 6px;
-  padding: 10px;
-  margin: 6px 0 14px;
+dialog::backdrop{background:#0009}
+dialog input,dialog select{
+ width:100%;
+ margin:8px 0;
 }
-.form-buttons {
-  display: flex;
-  gap: 8px;
+.dialog-buttons{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
 }
-.form-buttons button { flex: 1; }
-footer {
-  text-align: center;
-  color: #777;
-  padding: 30px;
-  font-size: 12px;
+.dialog-buttons button{flex:1}
+.confirm{background:#245eff}
+footer{
+ text-align:center;
+ color:#777;
+ padding:30px;
+ font-size:12px;
 }
-@media(max-width: 750px) {
-  .timer-grid { grid-template-columns: repeat(2, 1fr); }
-  .time { font-size: 30px; }
-  .timer-start { width: 55px; }
-  main { padding: 12px; }
+@media(max-width:700px){
+ main{padding:12px}
+ .timer-grid{grid-template-columns:repeat(2,1fr)}
+ .time{font-size:30px}
+ .timer-name{font-size:12px}
+ .start{width:52px}
+ .party,.add-party{width:calc(50% - 6px)}
+ .order{position:static;display:block;margin:auto}
 }
-@media(max-width: 420px) {
-  .timer-grid { grid-template-columns: 1fr; }
+@media(max-width:400px){
+ .timer-grid{grid-template-columns:1fr}
+ .party,.add-party{width:100%}
 }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">KG STUDIO</div>
-  <div class="version">HORNTAIL TEST v0.1</div>
-</header>
+<header>KG STUDIO</header>
 
 <main>
-  <h2>원정대 관리 <span class="count" id="total"></span></h2>
 
-  <div class="party-area" id="parties"></div>
+<div class="heading">
+ <h2>원정대 관리 <small id="total">총 0명</small></h2>
+ <button class="order" onclick="showOrder()">입장순서 설정</button>
+</div>
 
-  <div class="timer-section">
-    <h2>🐉 혼테일</h2>
+<div class="parties" id="parties"></div>
 
-    <h3>🔮 공무</h3>
-    <div class="timer-grid" id="attack"></div>
+<div class="timer-section">
 
-    <h3>🛡️ 버프해제</h3>
-    <div class="timer-grid" id="buff"></div>
+<h3>🌟 공무</h3>
+<div class="timer-grid" id="attack"></div>
 
-    <h3>🐍 유혹담당</h3>
-    <div class="timer-grid" id="seduce"></div>
+<h3>🌀 버프해제</h3>
+<div class="timer-grid" id="dispel"></div>
 
-    <div style="text-align:center;margin-top:25px">
-      <button onclick="resetTimers()">전체 타이머 초기화</button>
-    </div>
-  </div>
+<h3>🐍 유혹담당</h3>
+<div class="timer-grid" id="seduce"></div>
+
+</div>
 </main>
 
+<footer>KG STUDIO · HORNTAIL TIMER · TEST v1.1</footer>
+
 <dialog id="memberDialog">
-  <form id="memberForm">
-    <h3 id="dialogTitle">파티원 추가</h3>
-    <label>직업</label>
-    <select id="jobSelect"></select>
-    <label>닉네임</label>
-    <input id="nameInput" maxlength="20" required
-           placeholder="닉네임 입력">
-    <div class="form-buttons">
-      <button type="button" onclick="memberDialog.close()">취소</button>
-      <button type="submit" class="primary">저장</button>
-    </div>
-  </form>
+ <h3 id="dialogTitle">파티원 추가</h3>
+ <label>직업</label>
+ <select id="jobSelect"></select>
+ <label>닉네임</label>
+ <input id="nameInput" maxlength="20" placeholder="닉네임 입력">
+ <div class="dialog-buttons">
+  <button onclick="memberDialog.close()">취소</button>
+  <button class="confirm" onclick="saveMember()">저장</button>
+ </div>
 </dialog>
 
-<footer>
-  KG STUDIO · 혼테일 타이머 TEST v0.1
-  <p>현재는 개인 브라우저 테스트 모드입니다.</p>
-</footer>
+<dialog id="orderDialog">
+ <h3>입장순서 설정</h3>
+ <div id="orderList"></div>
+ <div class="dialog-buttons">
+  <button onclick="orderDialog.close()">닫기</button>
+  <button class="confirm" onclick="saveOrder()">저장</button>
+ </div>
+</dialog>
 
 <script>
+
 const jobs = {
-  "나로": "#ff4545",
-  "섀도어": "#397bff",
-  "비숍": "#34d399",
-  "닼나": "#000000",
-  "팔라딘": "#38bdf8",
-  "히어로": "#f472b6",
-  "보마": "#84cc16",
-  "신궁": "#a3e635",
-  "바이퍼": "#fef08a",
-  "캡틴": "#818cf8",
-  "악메": "#a5b4fc",
-  "배메": "#818cf8",
-  "손님": "#ffc107"
+ "나로":"#ff4141",
+ "섀도어":"#419aff",
+ "비숍":"#20d49b",
+ "닼나":"#111111",
+ "팔라딘":"#23bfff",
+ "히어로":"#ff8acb",
+ "보마":"#a8d83c",
+ "신궁":"#8bd126",
+ "바이퍼":"#fff1a0",
+ "캡틴":"#9990ff",
+ "악메":"#a0a0ff",
+ "배메":"#9895ff",
+ "손님":"#e8b000"
 };
 
-const memberDialog = document.getElementById("memberDialog");
-const jobSelect = document.getElementById("jobSelect");
-const nameInput = document.getElementById("nameInput");
+const memberDialog=document.getElementById("memberDialog");
+const orderDialog=document.getElementById("orderDialog");
+const jobSelect=document.getElementById("jobSelect");
+const nameInput=document.getElementById("nameInput");
 
-Object.keys(jobs).forEach(job => {
-  const option = document.createElement("option");
-  option.value = job;
-  option.textContent = job;
-  option.style.color = job === "닼나" ? "#fff" : jobs[job];
-  jobSelect.appendChild(option);
+Object.keys(jobs).forEach(job=>{
+ const option=document.createElement("option");
+ option.value=job;
+ option.textContent=job;
+ jobSelect.appendChild(option);
 });
 
-let parties = [[]];
+let parties=[[]];
 
-try {
-  const saved = JSON.parse(localStorage.getItem("kg-horntail-parties"));
-  if (Array.isArray(saved)) parties = saved;
-} catch(e) {}
+try{
+ const saved=JSON.parse(localStorage.getItem("kgHorntailParties"));
+ if(Array.isArray(saved)&&saved.length) parties=saved;
+}catch(e){}
 
-let editParty = 0;
-let editMember = -1;
-let openedMenu = "";
+let editParty=0;
+let editIndex=-1;
+let openedMenu="";
 
-function saveParties() {
-  localStorage.setItem("kg-horntail-parties", JSON.stringify(parties));
+function save(){
+ localStorage.setItem("kgHorntailParties",JSON.stringify(parties));
 }
 
-function escapeHTML(value) {
-  const div = document.createElement("div");
-  div.textContent = value;
-  return div.innerHTML;
+function escapeHtml(value){
+ const div=document.createElement("div");
+ div.textContent=String(value);
+ return div.innerHTML;
 }
 
-function renderParties() {
-  const area = document.getElementById("parties");
-  area.innerHTML = "";
+function renderParties(){
+ const container=document.getElementById("parties");
+ container.innerHTML="";
 
-  document.getElementById("total").textContent =
-    "총 " + parties.reduce((n, p) => n + p.length, 0) + "명";
+ document.getElementById("total").textContent=
+ "총 "+parties.reduce((n,p)=>n+p.length,0)+"명";
 
-  parties.forEach((party, p) => {
-    const card = document.createElement("div");
-    card.className = "party";
+ parties.forEach((party,p)=>{
+ const box=document.createElement("div");
+ box.className="party";
 
-    card.innerHTML = `
-      <div class="party-head">
-        <div><b>${p+1}파티</b>
-        <span class="count">${party.length}/6</span></div>
-        <button class="dots" onclick="deleteParty(${p})">×</button>
-      </div>
-    `;
+ box.innerHTML=`
+ <div class="party-head">
+ <span>${p+1}파티 <small>${party.length}/6</small></span>
+ <button class="remove" onclick="deleteParty(${p})">×</button>
+ </div>`;
 
-    party.forEach((member, m) => {
-      const color = jobs[member.job] || "#aaa";
-      const black = member.job === "닼나";
-      const item = document.createElement("div");
-      item.className = "member" + (member.dead ? " dead" : "");
+ party.forEach((member,m)=>{
+ const color=jobs[member.job]||"#aaa";
+ const textColor=member.job==="닼나"?"#ddd":color;
+ const key=p+"-"+m;
 
-      item.innerHTML = `
-        <div class="member-head">
-          <span class="job" style="
-            color:${black ? "#fff" : color};
-            background:${black ? "#000" : color+"20"};
-            border-color:${black ? "#666" : color+"90"}">
-            ${escapeHTML(member.job)}
-          </span>
-          <span class="nickname">${escapeHTML(member.name)}</span>
-          <div class="menu-wrap">
-            <button class="dots" onclick="toggleMenu(${p},${m})">⋮</button>
-            ${openedMenu === p+"-"+m ? `
-              <div class="dropdown">
-                <button onclick="openMember(${p},${m})">✎ 수정</button>
-                <button class="danger" onclick="deleteMember(${p},${m})">🗑 삭제</button>
-              </div>` : ""}
-          </div>
-        </div>
-        <button class="action" onclick="toggleDead(${p},${m})">
-          ${member.dead ? "💚 부활" : "🪦 사망"}
-        </button>
-        ${member.job === "비숍" ? `
-          <button class="action" onclick="resurrection(${p},${m})">
-            ✨ 리저렉션
-          </button>` : ""}
-      `;
+ box.innerHTML+=`
+ <div class="member ${member.dead?"dead":""}">
+  <div class="member-head">
+   <span class="job"
+    style="color:${textColor};background:${color}30">
+    ${escapeHtml(member.job)}
+   </span>
+   <span class="name">
+    ${member.order?"["+Number(member.order)+"] ":""}
+    ${escapeHtml(member.name)}
+   </span>
+   <button class="menu-btn" onclick="toggleMenu('${key}')">⋮</button>
+  </div>
 
-      card.appendChild(item);
-    });
+  <button class="member-action"
+   onclick="toggleDeath(${p},${m})">
+   ${member.dead?"❤️ 부활":"🪦 사망"}
+  </button>
 
-    if (party.length < 6) {
-      const add = document.createElement("button");
-      add.className = "add-member";
-      add.textContent = "+ 파티원 추가";
-      add.onclick = () => openMember(p);
-      card.appendChild(add);
-    }
+  ${member.job==="비숍"?`
+  <button class="member-action"
+   onclick="resurrection(${p},${m})">
+   ✨ 리저렉션
+  </button>`:""}
 
-    area.appendChild(card);
-  });
+  ${openedMenu===key?`
+  <div class="edit-menu">
+   <button onclick="openMember(${p},${m})">✎ 수정</button>
+   <button style="color:#ff6060"
+    onclick="deleteMember(${p},${m})">▣ 삭제</button>
+  </div>`:""}
+ </div>`;
+ });
 
-  const addPartyButton = document.createElement("button");
-  addPartyButton.className = "add-party";
-  addPartyButton.innerHTML = "<div style='font-size:30px'>＋</div>파티 추가";
-  addPartyButton.onclick = () => {
-    parties.push([]);
-    updateParties();
-  };
-  area.appendChild(addPartyButton);
+ if(party.length<6){
+ box.innerHTML+=`
+ <button class="add-member" onclick="openMember(${p})">
+ ＋ 파티원 추가
+ </button>`;
+ }
+
+ container.appendChild(box);
+ });
+
+ if(parties.length<5){
+ const add=document.createElement("button");
+ add.className="add-party";
+ add.innerHTML="<span>＋</span>파티 추가";
+ add.onclick=()=>{
+ parties.push([]);
+ save();
+ renderParties();
+ };
+ container.appendChild(add);
+ }
 }
 
-function updateParties() {
-  saveParties();
-  renderParties();
+function toggleMenu(key){
+ openedMenu=openedMenu===key?"":key;
+ renderParties();
 }
 
-function toggleMenu(p,m) {
-  const key = p+"-"+m;
-  openedMenu = openedMenu === key ? "" : key;
-  renderParties();
+function deleteParty(p){
+ if(!confirm((p+1)+"파티를 삭제할까요?"))return;
+ parties.splice(p,1);
+ if(!parties.length)parties.push([]);
+ save();
+ renderParties();
 }
 
-function openMember(p,m=-1) {
-  editParty = p;
-  editMember = m;
-  openedMenu = "";
+function openMember(p,m=-1){
+ editParty=p;
+ editIndex=m;
+ openedMenu="";
+ document.getElementById("dialogTitle").textContent=
+ m===-1?"파티원 추가":"파티원 수정";
 
-  document.getElementById("dialogTitle").textContent =
-    m < 0 ? "파티원 추가" : "파티원 수정";
-
-  jobSelect.value = m < 0 ? "나로" : parties[p][m].job;
-  nameInput.value = m < 0 ? "" : parties[p][m].name;
-
-  renderParties();
-  memberDialog.showModal();
+ jobSelect.value=m===-1?"나로":parties[p][m].job;
+ nameInput.value=m===-1?"":parties[p][m].name;
+ memberDialog.showModal();
+ nameInput.focus();
 }
 
-document.getElementById("memberForm").onsubmit = e => {
-  e.preventDefault();
-  const name = nameInput.value.trim();
-  if (!name) return;
+function saveMember(){
+ const name=nameInput.value.trim();
+ if(!name){
+ alert("닉네임을 입력해주세요.");
+ return;
+ }
 
-  const member = {
-    job: jobSelect.value,
-    name: name,
-    dead: false
-  };
+ if(editIndex===-1){
+ if(parties[editParty].length>=6)return;
+ parties[editParty].push({
+ job:jobSelect.value,
+ name:name,
+ dead:false,
+ order:0
+ });
+ }else{
+ const member=parties[editParty][editIndex];
+ member.job=jobSelect.value;
+ member.name=name;
+ }
 
-  if (editMember < 0) {
-    if (parties[editParty].length >= 6) return;
-    parties[editParty].push(member);
-  } else {
-    member.dead = parties[editParty][editMember].dead;
-    parties[editParty][editMember] = member;
-  }
-
-  memberDialog.close();
-  updateParties();
-};
-
-function deleteMember(p,m) {
-  if (!confirm("파티원을 삭제할까요?")) return;
-  parties[p].splice(m,1);
-  openedMenu = "";
-  updateParties();
+ memberDialog.close();
+ save();
+ renderParties();
 }
 
-function deleteParty(p) {
-  if (!confirm("해당 파티를 삭제할까요?")) return;
-  parties.splice(p,1);
-  openedMenu = "";
-  updateParties();
-}
-
-function toggleDead(p,m) {
-  parties[p][m].dead = !parties[p][m].dead;
-  updateParties();
-}
-
-function resurrection(p,m) {
-  if (parties[p][m].dead) {
-    alert("사망한 비숍은 사용할 수 없습니다.");
-    return;
-  }
-  if (!confirm("해당 파티의 사망 인원을 부활 처리할까요?")) return;
-  parties[p].forEach(member => member.dead = false);
-  updateParties();
-}
-
-document.addEventListener("click", e => {
-  if (openedMenu && !e.target.closest(".menu-wrap")) {
-    openedMenu = "";
-    renderParties();
-  }
+nameInput.addEventListener("keydown",e=>{
+ if(e.key==="Enter")saveMember();
 });
 
-const timers = [];
-
-function addTimer(group,name,seconds,repeat=false) {
-  const id = timers.length;
-
-  timers.push({
-    name,
-    seconds,
-    remaining: seconds,
-    repeat,
-    muted: false,
-    deadline: null
-  });
-
-  const card = document.createElement("div");
-  card.className = "timer";
-
-  card.innerHTML = `
-    <div class="timer-info">
-      <div class="timer-top">
-        <button id="repeat${id}" title="반복 설정"
-          class="${repeat ? "active" : ""}"
-          onclick="toggleRepeat(${id})">⟳</button>
-        <b>${name}</b>
-        <button id="mute${id}" title="음성 설정"
-          onclick="toggleMute(${id})">🔊</button>
-      </div>
-      <div class="time" id="time${id}">${formatTime(seconds)}</div>
-    </div>
-    <button class="timer-start" id="start${id}"
-      onclick="startTimer(${id})">시작</button>
-  `;
-
-  document.getElementById(group).appendChild(card);
+function deleteMember(p,m){
+ if(!confirm("파티원을 삭제할까요?"))return;
+ parties[p].splice(m,1);
+ openedMenu="";
+ save();
+ renderParties();
 }
 
-function formatTime(seconds) {
-  return String(Math.floor(seconds/60)).padStart(2,"0")
-    + ":" + String(seconds%60).padStart(2,"0");
+function toggleDeath(p,m){
+ const member=parties[p][m];
+ member.dead=!member.dead;
+ save();
+ renderParties();
 }
 
-function startTimer(id) {
-  const t = timers[id];
-
-  if (t.deadline !== null) {
-    t.deadline = null;
-    t.remaining = t.seconds;
-  } else {
-    t.deadline = Date.now() + t.seconds*1000;
-    t.remaining = t.seconds;
-  }
-
-  drawTimer(id);
+function resurrection(p,m){
+ if(parties[p][m].dead){
+ alert("사망 상태에서는 사용할 수 없습니다.");
+ return;
+ }
+ if(!confirm("이 파티의 사망자를 부활시킬까요?"))return;
+ parties[p].forEach(member=>member.dead=false);
+ save();
+ renderParties();
 }
 
-function toggleRepeat(id) {
-  timers[id].repeat = !timers[id].repeat;
-  document.getElementById("repeat"+id)
-    .classList.toggle("active", timers[id].repeat);
+function showOrder(){
+ const list=document.getElementById("orderList");
+ list.innerHTML="";
+ parties.forEach((party,p)=>{
+ party.forEach((member,m)=>{
+ const row=document.createElement("div");
+ row.innerHTML=`
+ <label>${p+1}파티 · ${escapeHtml(member.name)}</label>
+ <input type="number" min="0" max="30"
+ data-party="${p}" data-member="${m}"
+ value="${Number(member.order)||0}">`;
+ list.appendChild(row);
+ });
+ });
+ orderDialog.showModal();
 }
 
-function toggleMute(id) {
-  timers[id].muted = !timers[id].muted;
-  document.getElementById("mute"+id).textContent =
-    timers[id].muted ? "🔇" : "🔊";
+function saveOrder(){
+ document.querySelectorAll("#orderList input").forEach(input=>{
+ parties[Number(input.dataset.party)]
+ [Number(input.dataset.member)].order=
+ Math.max(0,Math.min(30,Number(input.value)||0));
+ });
+ save();
+ renderParties();
+ orderDialog.close();
 }
 
-function announce(name) {
-  if (!("speechSynthesis" in window)) return;
-  const voice = new SpeechSynthesisUtterance(name + " 시간입니다.");
-  voice.lang = "ko-KR";
-  speechSynthesis.speak(voice);
+const timerData=[
+ ["attack","🌟","좌머리 공무",40,false],
+ ["attack","🌟","중머리 공무",40,false],
+ ["attack","🌟","우머리 공무",40,false],
+
+ ["dispel","🌀","중머리 5갈",300,true],
+ ["dispel","🌀","중머리 3갈",180,true],
+ ["dispel","🌀","좌팔 (HP:60%)",300,true],
+
+ ["seduce","🐍","첫 개인 유혹",120,false],
+ ["seduce","🐍","개인 유혹 (좌팔)",180,true],
+ ["seduce","🐍","개인 유혹 (우팔)",180,true],
+ ["seduce","🐍","단체 유혹",60,true],
+ ["seduce","🐉","다크와이번 (1)",50,false],
+ ["seduce","🐉","다크와이번 (2)",50,false],
+ ["seduce","☠","위협",60,true]
+];
+
+const timers=timerData.map(data=>({
+ group:data[0],
+ icon:data[1],
+ name:data[2],
+ duration:data[3],
+ repeat:data[4],
+ sound:false,
+ remaining:data[3],
+ running:false,
+ deadline:0,
+ notified:false
+}));
+
+function formatTime(seconds){
+ return String(Math.floor(seconds/60)).padStart(2,"0")
+ +":"+String(seconds%60).padStart(2,"0");
 }
 
-function drawTimer(id) {
-  const t = timers[id];
-  const display = document.getElementById("time"+id);
+function createTimers(){
+ timers.forEach((timer,i)=>{
+ const card=document.createElement("div");
+ card.className="timer";
+ card.innerHTML=`
+ <div class="timer-main">
 
-  display.textContent = formatTime(t.remaining);
-  display.style.color =
-    t.remaining <= 10 ? "#ff4545" :
-    t.remaining <= 20 ? "#ffbf24" : "#fff";
+ <button id="repeat${i}"
+ class="repeat ${timer.repeat?"active":""}"
+ onclick="toggleRepeat(${i})"
+ title="자동 반복">⟳</button>
 
-  document.getElementById("start"+id).textContent =
-    t.deadline === null ? "시작" : "정지";
+ <button id="sound${i}" class="sound"
+ onclick="toggleSound(${i})"
+ title="음성 알림">🔇</button>
+
+ <div class="timer-name">
+ ${timer.icon} ${timer.name}
+ </div>
+
+ <div class="time" id="time${i}">
+ ${formatTime(timer.duration)}
+ </div>
+ </div>
+
+ <button class="start" id="start${i}"
+ onclick="startTimer(${i})"
+ oncontextmenu="event.preventDefault();resetTimer(${i})">
+ 시작
+ </button>`;
+
+ document.getElementById(timer.group).appendChild(card);
+ });
 }
 
-setInterval(() => {
-  const now = Date.now();
-
-  timers.forEach((t,id) => {
-    if (t.deadline === null) return;
-
-    t.remaining = Math.max(0, Math.ceil((t.deadline-now)/1000));
-
-    if (t.remaining === 0) {
-      if (!t.muted) announce(t.name);
-
-      if (t.repeat) {
-        const period = t.seconds*1000;
-        const cycles = Math.floor((now-t.deadline)/period)+1;
-        t.deadline += cycles*period;
-        t.remaining = Math.ceil((t.deadline-now)/1000);
-      } else {
-        t.deadline = null;
-      }
-    }
-
-    drawTimer(id);
-  });
-}, 200);
-
-function resetTimers() {
-  if (!confirm("모든 타이머를 초기화할까요?")) return;
-
-  timers.forEach((t,id) => {
-    t.deadline = null;
-    t.remaining = t.seconds;
-    drawTimer(id);
-  });
-
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ const voice=new SpeechSynthesisUtterance(text);
+ voice.lang="ko-KR";
+ voice.rate=1;
+ speechSynthesis.speak(voice);
 }
 
-addTimer("attack","좌머리 공무",40);
-addTimer("attack","중머리 공무",40);
-addTimer("attack","우머리 공무",40);
+function toggleRepeat(i){
+ timers[i].repeat=!timers[i].repeat;
+ document.getElementById("repeat"+i)
+ .classList.toggle("active",timers[i].repeat);
+}
 
-addTimer("buff","중머리 5갈",300,true);
-addTimer("buff","중머리 3갈",180,true);
-addTimer("buff","좌팔 (HP:60%)",300,true);
+function toggleSound(i){
+ const timer=timers[i];
+ timer.sound=!timer.sound;
+ document.getElementById("sound"+i).textContent=
+ timer.sound?"🔊":"🔇";
+ if(timer.sound)speak("음성 알림 켜짐");
+}
 
-addTimer("seduce","첫 개인 유혹",120);
-addTimer("seduce","개인 유혹 (좌팔)",180,true);
-addTimer("seduce","개인 유혹 (우팔)",180,true);
-addTimer("seduce","단체 유혹",60,true);
-addTimer("seduce","다크와이번 (1)",50);
-addTimer("seduce","다크와이번 (2)",50);
-addTimer("seduce","위협",60,true);
+function startTimer(i){
+ const timer=timers[i];
+ timer.running=true;
+ timer.remaining=timer.duration;
+ timer.deadline=Date.now()+timer.duration*1000;
+ timer.notified=false;
+ updateTimer(i);
+}
+
+function resetTimer(i){
+ const timer=timers[i];
+ timer.running=false;
+ timer.remaining=timer.duration;
+ timer.notified=false;
+ updateTimer(i);
+}
+
+function updateTimer(i){
+ const timer=timers[i];
+ const display=document.getElementById("time"+i);
+ display.textContent=formatTime(timer.remaining);
+ display.classList.toggle("warning",
+ timer.running&&timer.remaining<=10);
+ display.classList.toggle("danger",
+ timer.remaining===0);
+ document.getElementById("start"+i).textContent=
+ timer.running?"재시작":"시작";
+}
+
+setInterval(()=>{
+ const now=Date.now();
+
+ timers.forEach((timer,i)=>{
+ if(!timer.running)return;
+
+ timer.remaining=Math.max(
+ 0,Math.ceil((timer.deadline-now)/1000)
+ );
+
+ if(timer.remaining<=5&&timer.remaining>0&&!timer.notified){
+ timer.notified=true;
+ if(timer.sound)speak(timer.name+" 5초 전");
+ }
+
+ if(timer.remaining===0){
+ if(timer.sound)speak(timer.name+" 시간 종료");
+
+ if(timer.repeat){
+ const period=timer.duration*1000;
+ timer.deadline+=
+ (Math.floor((now-timer.deadline)/period)+1)*period;
+ timer.remaining=Math.ceil((timer.deadline-now)/1000);
+ timer.notified=false;
+ }else{
+ timer.running=false;
+ }
+ }
+
+ updateTimer(i);
+ });
+},100);
 
 renderParties();
+createTimers();
+
 </script>
 </body>
 </html>
-
