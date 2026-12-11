@@ -938,10 +938,6 @@ function resurrection(p, m) {
 
     if (member.resEnd > (Date.now()+(window.htClockOffset||0))) {
 
-        if (!confirm((member.job === "닼나" ? "하이퍼 바디" : ["배메", "배틀메이지"].includes(member.job) ? "쉘터" : member.job === "바이퍼" ? "타임리프" : "리저렉션") + "을 초기화할까요?")) {
-            return;
-        }
-
         member.resEnd = 0;
 
     } else {
