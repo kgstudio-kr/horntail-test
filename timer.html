@@ -489,9 +489,17 @@ footer {
 .job-option{display:block;width:100%;text-align:left;background:transparent;padding:5px 8px;border:0;border-radius:4px}
 .job-option:hover,.job-option:focus-visible{background:#41424a}
 
-.guest-trigger{cursor:pointer}.guest-trigger:hover{filter:brightness(1.25)}
-#guestSoundDialog{position:fixed;z-index:10001;width:245px;max-width:calc(100vw - 16px);padding:8px;background:#292a2e;border:1px solid #505057;border-radius:8px;box-shadow:0 5px 18px #0008;font-size:12px;color:#eee}
-#guestSoundDialog[hidden]{display:none}.guest-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #45464d;padding-bottom:4px;margin-bottom:5px;font-weight:bold}.guest-row{display:flex;align-items:center;gap:6px;min-height:26px}.guest-row label{white-space:nowrap}.guest-row input{flex:1;width:0;min-width:0;margin:0;padding:0;accent-color:#8172ff}.guest-row span{width:32px;text-align:right;font-size:11px;color:#b6bdc9}.guest-row button{padding:3px 6px;background:#6552c7;font-size:10px}#guestClose{background:transparent;padding:0 5px;color:#b6bdc9;font-size:16px}
+#guestSoundDialog[hidden]{display:none!important;}
+#guestSoundDialog {position:fixed;inset:auto;margin:0;width:245px;max-width:calc(100vw - 16px);padding:9px 10px;background:#25262a;border:1px solid #484950;border-radius:8px;box-shadow:0 6px 20px #0008;z-index:10001;font-size:11px;}
+#guestSoundDialog .guest-head {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #41424a;padding-bottom:4px;margin-bottom:5px;font-weight:bold;}
+#guestSoundDialog .guest-row {display:grid;grid-template-columns:38px minmax(0,1fr) 33px 23px;gap:5px;align-items:center;margin:5px 0;}
+#guestSoundDialog input {width:100%;min-width:0;margin:0;padding:0;accent-color:#8172ff;}
+#guestSoundDialog .guest-value {text-align:right;color:#b6bdc9;font-variant-numeric:tabular-nums;}
+#guestSoundDialog button {padding:3px 5px;font-size:11px;line-height:16px;}
+#guestSoundDialog .guest-preview {background:#6552c7;}
+#guestSoundDialog .guest-close {background:transparent;color:#b6bdc9;}
+button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto;}
+
 </style>
 </head>
 
@@ -523,7 +531,11 @@ footer {
 
 </main>
 
-<div id="guestSoundDialog" hidden role="dialog" aria-label="손님 음성 설정"><div class="guest-heading">🔊 손님 음성 설정<button type="button" id="guestClose" aria-label="닫기">×</button></div><div class="guest-row"><label for="guestVolume2">2분 전</label><input id="guestVolume2" type="range" min="0" max="100" step="1"><span id="guestValue2"></span><button type="button" id="guestPreview2" title="미리듣기" aria-label="2분 전 미리듣기">▶</button></div><div class="guest-row"><label for="guestVolume1">1분 전</label><input id="guestVolume1" type="range" min="0" max="100" step="1"><span id="guestValue1"></span><button type="button" id="guestPreview1" title="미리듣기" aria-label="1분 전 미리듣기">▶</button></div></div>
+<div id="guestSoundDialog" hidden role="dialog" aria-label="손님 음성 설정">
+<div class="guest-head"><span>🔊 손님 음성 설정</span><button type="button" class="guest-close" aria-label="닫기" id="guestClose">×</button></div>
+<div class="guest-row"><label for="guestVolume2">2분 전</label><input id="guestVolume2" type="range" min="0" max="100" step="1"><span class="guest-value" id="guestValue2"></span><button type="button" class="guest-preview" id="guestPreview2" title="2분 전 미리듣기" aria-label="2분 전 미리듣기">▶</button></div>
+<div class="guest-row"><label for="guestVolume1">1분 전</label><input id="guestVolume1" type="range" min="0" max="100" step="1"><span class="guest-value" id="guestValue1"></span><button type="button" class="guest-preview" id="guestPreview1" title="1분 전 미리듣기" aria-label="1분 전 미리듣기">▶</button></div>
+</div>
 <dialog id="memberDialog">
 
     <h3 id="dialogTitle">파티원 추가</h3>
@@ -1003,15 +1015,14 @@ function renderParties() {
 
                     <div class="member-top">
 
-                        <span class="job${member.job === "손님" ? " guest-trigger" : ""}"
-                            ${member.job === "손님" ? 'role="button" tabindex="0" title="손님 음성 설정" aria-haspopup="dialog"' : ""}
+                        <${member.job === "손님" ? 'button type="button" class="job guest-job" title="손님 음성 설정" aria-label="손님 음성 설정"' : 'span class="job"'}
                             style="
                             color:${colors[0]};
                             background:${colors[1]};
                             border-color:${colors[0]}66;
                             ">
                             ${escapeHTML(member.job)}
-                        </span>
+                        </${member.job === "손님" ? "button" : "span"}>
 
                         ${seduceTargets.has(member.id) ? `<span class="seduce-marker" title="유혹 대상">${skillImage("seduce")}</span>` : ""}
 
@@ -1633,27 +1644,29 @@ function openSoundGuest(anchor) {
         slider.oninput = () => { label.textContent = slider.value+'%'; try { localStorage.setItem('ht-volume-guest'+m,slider.value); } catch(e) {} };
         document.getElementById('guestPreview'+m).onclick = () => guestAlarm(m);
     }
-    if (!d.hidden && guestAnchor === anchor) { closeGuestSound(); return; }
-    guestAnchor = anchor;
+    if (!d.hidden) { closeGuestSound(); return; }
     d.hidden = false;
     const r = anchor.getBoundingClientRect();
-    d.style.left = Math.max(8, Math.min(r.left, innerWidth - d.offsetWidth - 8)) + 'px';
-    d.style.top = Math.max(8, r.bottom + d.offsetHeight + 8 <= innerHeight ? r.bottom + 5 : r.top - d.offsetHeight - 5) + 'px';
+    const w = d.offsetWidth, h = d.offsetHeight;
+    d.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    d.style.top = Math.max(8, Math.min(r.bottom + 5 + h <= innerHeight - 8 ? r.bottom + 5 : r.top - h - 5, innerHeight - h - 8)) + 'px';
 }
-let guestAnchor = null;
-function closeGuestSound() { document.getElementById('guestSoundDialog').hidden = true; guestAnchor = null; }
-document.getElementById('guestClose').addEventListener('click', closeGuestSound);
+document.getElementById("guestClose").addEventListener("click",closeGuestSound);
+function closeGuestSound(){document.getElementById('guestSoundDialog').hidden=true;}
 document.addEventListener('click', e => {
-    const trigger = e.target.closest('.guest-trigger');
-    if (trigger) { openSoundGuest(trigger); return; }
-    if (!e.target.closest('#guestSoundDialog')) closeGuestSound();
+    const anchor = e.target.closest('.member-top .guest-job');
+    if (!anchor || document.body.classList.contains('ht-wait')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openSoundGuest(anchor);
+}, true);
+document.addEventListener('pointerdown', e => {
+    const d = document.getElementById('guestSoundDialog');
+    if (!d.hidden && !d.contains(e.target) && !e.target.closest('.guest-job')) closeGuestSound();
 });
-document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeGuestSound();
-    if (e.target.matches('.guest-trigger') && ['Enter',' '].includes(e.key)) { e.preventDefault(); openSoundGuest(e.target); }
-});
-window.addEventListener('resize', closeGuestSound);
-window.addEventListener('scroll', closeGuestSound, {passive:true});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGuestSound(); });
+window.addEventListener('resize', () => closeGuestSound());
+
 function readVolume(id) {
     try { const v = localStorage.getItem('ht-volume-'+id); return v === null ? 50 : Math.max(0,Math.min(100,Number(v)||0)); } catch(e) { return 50; }
 }
