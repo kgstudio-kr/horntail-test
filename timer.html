@@ -1591,7 +1591,7 @@ function playAlarm() {
 function toggleTimer(id) {
  if(!window.htHost) return;
 
-    prepareAudio();
+    const clickedAt = Date.now() + (window.htClockOffset || 0);
 
     const timer = timers[id];
 
@@ -1606,12 +1606,13 @@ function toggleTimer(id) {
         timer.running = true;
         timer.warned = false;
         timer.remain = timer.duration;
-        timer.end = (Date.now()+(window.htClockOffset||0)) + timer.duration * 1000;
+        timer.end = clickedAt + timer.duration * 1000;
 
     }
 
     updateTimer(id);
     saveData();
+    prepareAudio();
 
 }
 
@@ -1706,6 +1707,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSound();});
 function updateTimer(id) {
 
     const timer = timers[id];
+    const displayRemain = timer.running ? Math.max(0, Math.ceil((timer.end - (Date.now() + (window.htClockOffset || 0))) / 1000) - 1) : timer.remain;
 
     const time =
         document.getElementById("time-" + id);
@@ -1713,7 +1715,7 @@ function updateTimer(id) {
     const button =
         document.getElementById("start-" + id);
 
-    time.textContent = formatTime(timer.remain);
+    time.textContent = formatTime(displayRemain);
 
     time.classList.toggle(
         "warning",
@@ -1785,9 +1787,6 @@ function tick() {
 
     });
 
-    updateResurrection();
-    updateDeaths();
-
 }
 
 /* 홈페이지 최초 실행 */
@@ -1795,7 +1794,8 @@ function tick() {
 renderParties();
 renderTimers();
 
-setInterval(tick, 200);
+setInterval(tick, 50);
+setInterval(() => { updateResurrection(); updateDeaths(); }, 200);
 
 </script>
 
