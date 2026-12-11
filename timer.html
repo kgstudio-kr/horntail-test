@@ -488,6 +488,10 @@ footer {
 .job-options[hidden]{display:none}
 .job-option{display:block;width:100%;text-align:left;background:transparent;padding:5px 8px;border:0;border-radius:4px}
 .job-option:hover,.job-option:focus-visible{background:#41424a}
+
+.guest-trigger{cursor:pointer}.guest-trigger:hover{filter:brightness(1.25)}
+#guestSoundDialog{position:fixed;z-index:10001;width:245px;max-width:calc(100vw - 16px);padding:8px;background:#292a2e;border:1px solid #505057;border-radius:8px;box-shadow:0 5px 18px #0008;font-size:12px;color:#eee}
+#guestSoundDialog[hidden]{display:none}.guest-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #45464d;padding-bottom:4px;margin-bottom:5px;font-weight:bold}.guest-row{display:flex;align-items:center;gap:6px;min-height:26px}.guest-row label{white-space:nowrap}.guest-row input{flex:1;width:0;min-width:0;margin:0;padding:0;accent-color:#8172ff}.guest-row span{width:32px;text-align:right;font-size:11px;color:#b6bdc9}.guest-row button{padding:3px 6px;background:#6552c7;font-size:10px}#guestClose{background:transparent;padding:0 5px;color:#b6bdc9;font-size:16px}
 </style>
 </head>
 
@@ -509,7 +513,6 @@ footer {
         </button>
     </div>
 
-    <button type="button" class="order-button" onclick="openSoundGuest()" style="margin-bottom:12px">🔊 손님 음성 설정</button>
     <div class="parties" id="parties"></div>
 
     <div id="timerGroups"></div>
@@ -520,9 +523,7 @@ footer {
 
 </main>
 
-<dialog id="guestSoundDialog" style="max-width:90vw;width:340px">
-<h3>손님 음성 설정</h3><p style="color:#aab0bd;font-size:12px">나에게만 적용됩니다. 0%는 음소거입니다.</p>
-<div style="margin:16px 0"><label for="guestVolume2">손님 살리기 2분 전 <span id="guestValue2" style="float:right"></span></label><input id="guestVolume2" type="range" min="0" max="100" step="1" style="width:100%;accent-color:#6254ed"><button type="button" id="guestPreview2">미리듣기</button></div><div style="margin:16px 0"><label for="guestVolume1">손님 살리기 1분 전 <span id="guestValue1" style="float:right"></span></label><input id="guestVolume1" type="range" min="0" max="100" step="1" style="width:100%;accent-color:#6254ed"><button type="button" id="guestPreview1">미리듣기</button></div><div class="dialog-buttons"><button type="button" class="primary" onclick="guestSoundDialog.close()">완료</button></div></dialog>
+<div id="guestSoundDialog" hidden role="dialog" aria-label="손님 음성 설정"><div class="guest-heading">🔊 손님 음성 설정<button type="button" id="guestClose" aria-label="닫기">×</button></div><div class="guest-row"><label for="guestVolume2">2분 전</label><input id="guestVolume2" type="range" min="0" max="100" step="1"><span id="guestValue2"></span><button type="button" id="guestPreview2" title="미리듣기" aria-label="2분 전 미리듣기">▶</button></div><div class="guest-row"><label for="guestVolume1">1분 전</label><input id="guestVolume1" type="range" min="0" max="100" step="1"><span id="guestValue1"></span><button type="button" id="guestPreview1" title="미리듣기" aria-label="1분 전 미리듣기">▶</button></div></div>
 <dialog id="memberDialog">
 
     <h3 id="dialogTitle">파티원 추가</h3>
@@ -1002,7 +1003,8 @@ function renderParties() {
 
                     <div class="member-top">
 
-                        <span class="job"
+                        <span class="job${member.job === "손님" ? " guest-trigger" : ""}"
+                            ${member.job === "손님" ? 'role="button" tabindex="0" title="손님 음성 설정" aria-haspopup="dialog"' : ""}
                             style="
                             color:${colors[0]};
                             background:${colors[1]};
@@ -1622,7 +1624,7 @@ function toggleRepeat(id) {
 function guestVolume(minutes) {
     try { const v = localStorage.getItem('ht-volume-guest'+minutes); return v === null ? 100 : Math.max(0,Math.min(100,Number(v)||0)); } catch(e) { return 100; }
 }
-function openSoundGuest() {
+function openSoundGuest(anchor) {
     const d = document.getElementById('guestSoundDialog');
     for (const m of [2,1]) {
         const slider = document.getElementById('guestVolume'+m);
@@ -1631,8 +1633,27 @@ function openSoundGuest() {
         slider.oninput = () => { label.textContent = slider.value+'%'; try { localStorage.setItem('ht-volume-guest'+m,slider.value); } catch(e) {} };
         document.getElementById('guestPreview'+m).onclick = () => guestAlarm(m);
     }
-    d.showModal();
+    if (!d.hidden && guestAnchor === anchor) { closeGuestSound(); return; }
+    guestAnchor = anchor;
+    d.hidden = false;
+    const r = anchor.getBoundingClientRect();
+    d.style.left = Math.max(8, Math.min(r.left, innerWidth - d.offsetWidth - 8)) + 'px';
+    d.style.top = Math.max(8, r.bottom + d.offsetHeight + 8 <= innerHeight ? r.bottom + 5 : r.top - d.offsetHeight - 5) + 'px';
 }
+let guestAnchor = null;
+function closeGuestSound() { document.getElementById('guestSoundDialog').hidden = true; guestAnchor = null; }
+document.getElementById('guestClose').addEventListener('click', closeGuestSound);
+document.addEventListener('click', e => {
+    const trigger = e.target.closest('.guest-trigger');
+    if (trigger) { openSoundGuest(trigger); return; }
+    if (!e.target.closest('#guestSoundDialog')) closeGuestSound();
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeGuestSound();
+    if (e.target.matches('.guest-trigger') && ['Enter',' '].includes(e.key)) { e.preventDefault(); openSoundGuest(e.target); }
+});
+window.addEventListener('resize', closeGuestSound);
+window.addEventListener('scroll', closeGuestSound, {passive:true});
 function readVolume(id) {
     try { const v = localStorage.getItem('ht-volume-'+id); return v === null ? 50 : Math.max(0,Math.min(100,Number(v)||0)); } catch(e) { return 50; }
 }
