@@ -1840,7 +1840,10 @@ function skillAct(id){if(!allowed()||!skillMembers().some(x=>x.id===id))return;c
 
 try{keys=JSON.parse(localStorage.getItem('kg-ht-pip-keys')||'{}')||{}}catch(e){}
 const bar=document.getElementById('htbar'), open=document.createElement('button');
-open.id='kgPipOpen';open.textContent='▣ PIP 타이머';bar.append(open);
+open.id='kgPipOpen';open.textContent='▣ PIP 띄우기';
+const dock=document.createElement('div');dock.id='kgQuickDock';
+const copy=document.getElementById('htcopy');copy.textContent='▢ 링크 복사';dock.append(open,copy);document.body.append(dock);
+const dockStyle=document.createElement('style');dockStyle.textContent=`#kgQuickDock{position:fixed;right:24px;bottom:24px;z-index:1100;display:flex;flex-direction:column;gap:6px;width:120px}#kgQuickDock button{width:100%;min-height:40px;margin:0;padding:8px 6px;border-radius:8px;border:1px solid #48484d;background:#29292d;color:#fff;font-size:13px;font-weight:600;cursor:pointer}#kgQuickDock #kgPipOpen{background:#8545f5;border-color:#a174ff}#kgQuickDock button:disabled{opacity:.45;cursor:default}body.ht-wait>#kgQuickDock{pointer-events:auto;opacity:1}@media(max-width:600px){#kgQuickDock{right:12px;bottom:12px;width:110px}}`;document.head.append(dockStyle);
 const signature=e=>[e.ctrlKey?'Ctrl':'',e.altKey?'Alt':'',e.shiftKey?'Shift':'',e.metaKey?'Meta':'',e.code].filter(Boolean).join('+');
 const allowed=()=>!!window.htHost&&!document.body.classList.contains('ht-wait');
 window.kgMemberSkill = button => { skillAct(button.dataset.skillId); refreshMemberSkills(); };
