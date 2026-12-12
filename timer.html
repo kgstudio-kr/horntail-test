@@ -501,7 +501,8 @@ footer {
 button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto;}
 
 </style>
-<style>.kg-member-skill.running{background:#4540a5}.kg-member-skill .skill-label{font-variant-numeric:tabular-nums}</style></head>
+<style>.kg-member-skill.running{background:#4540a5}.kg-member-skill .skill-label{font-variant-numeric:tabular-nums}</style><style>html{scrollbar-gutter:stable;overflow-anchor:none} .member-button{height:40px;line-height:24px;white-space:nowrap;font-variant-numeric:tabular-nums} .member-button .skill-icon,.member-button .death-icon{vertical-align:middle} #raidElapsed{min-width:8ch;text-align:right} </style>
+</head>
 
 <body class="ht-wait">
 
@@ -526,7 +527,7 @@ button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V4.3
+        KG STUDIO · HORNTAIL TEST V4.4
     </footer>
 
 </main>
@@ -914,7 +915,7 @@ function updateDeaths() {
         }
         const remain = member.deathEnd - now;
         const el = document.querySelector(`[data-death="${CSS.escape(member.id)}"]`);
-        if (el) el.textContent = deathLabel(member);
+        if (el) { const value = deathLabel(member); if (el.textContent !== value) el.textContent = value; }
         if (member.job !== "손님") return;
         if (remain <= 60000 && remain > 0 && !member.warn1) {
             member.warn1 = member.warn2 = true;
@@ -963,6 +964,7 @@ function formatTime(seconds) {
 }
 
 function renderParties() {
+    const previousScrollX = window.scrollX, previousScrollY = window.scrollY;
 
     const oldName = document.getElementById("inlineName");
     const oldJob = document.getElementById("inlineJob");
@@ -1119,6 +1121,7 @@ function renderParties() {
     updateResurrection();
     updateDeaths();
     saveData();
+    window.scrollTo(previousScrollX, previousScrollY);
 
 }
 
@@ -1139,7 +1142,7 @@ function updateResurrection() {
 
             const label = member.job === "닼나" ? "하이퍼 바디" : ["배메", "배틀메이지"].includes(member.job) ? "쉘터" : member.job === "바이퍼" ? "타임리프" : "리저렉션";
             const labelEl = button.querySelector(".skill-label");
-            if (labelEl) labelEl.textContent = remain > 0 ? label + " " + formatTime(Math.max(0, Math.ceil(remain) - 1)) : label;
+            if (labelEl) { const value = remain > 0 ? label + " " + formatTime(Math.max(0, Math.ceil(remain) - 1)) : label; if (labelEl.textContent !== value) labelEl.textContent = value; }
 
         });
 
@@ -1717,7 +1720,8 @@ function updateTimer(id) {
     const button =
         document.getElementById("start-" + id);
 
-    time.textContent = formatTime(displayRemain);
+    const displayText = formatTime(displayRemain);
+    if (time.textContent !== displayText) time.textContent = displayText;
 
     time.classList.toggle(
         "warning",
@@ -1732,8 +1736,8 @@ function updateTimer(id) {
         timer.remain <= 5
     );
 
-    button.textContent =
-        timer.running ? "정지" : "시작";
+    const buttonText = timer.running ? "정지" : "시작";
+    if (button.textContent !== buttonText) button.textContent = buttonText;
 
     button.classList.toggle(
         "running",
@@ -1835,7 +1839,7 @@ function refreshMemberSkills(){
   const x=lookup.get(button.dataset.skillId);if(!x)continue;
   if(!button.querySelector('img')){const img=document.createElement('img');img.className='skill-icon';img.alt='';img.src=x.def.icon;button.prepend(img);}
   const remain=skillRemain(x), running=skillRemainingMs(x)>0;
-  button.querySelector('.skill-label').textContent=x.def.name+(running?' '+formatTime(remain):'');
+  const label=button.querySelector('.skill-label'), value=x.def.name+(running?' '+formatTime(remain):'');if(label.textContent!==value)label.textContent=value;
   button.classList.toggle('running',running);button.disabled=!allowed();
  }
 }
