@@ -502,6 +502,18 @@ button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto
 
 </style>
 <style>.kg-member-skill.running{background:#4540a5}.kg-member-skill .skill-label{font-variant-numeric:tabular-nums}</style><style>html{scrollbar-gutter:stable;overflow-anchor:none} .member-button{height:40px;line-height:24px;white-space:nowrap;font-variant-numeric:tabular-nums} .member-button .skill-icon,.member-button .death-icon{vertical-align:middle} #raidElapsed{min-width:8ch;text-align:right} </style>
+
+<style id="kg-compact-layout">
+@media (min-width: 801px) {
+body > main {padding:12px 18px 18px;max-width:1400px}
+main .section-top{margin-bottom:9px;min-height:30px} main h2{font-size:19px} main #total{font-size:12px} main .order-button{padding:6px 10px;font-size:12px}
+main .parties{gap:8px;margin-bottom:12px;align-items:stretch} main .party,main .add-party{width:210px;min-height:120px;padding:8px;border-radius:10px} main .party-head{margin-bottom:6px;font-size:13px} main .member{padding:5px;margin-bottom:4px;border-radius:6px} main .member-top{margin-bottom:3px;gap:4px;min-height:18px} main .member-name{font-size:12px} main .job{font-size:10px;padding:2px 4px} main .member-button{height:26px;line-height:18px;padding:4px 6px;margin-top:3px;font-size:12px} main .member-button .skill-icon,main .member-button .death-icon{width:17px;height:17px;margin-right:3px} main .add-member{padding:5px;font-size:11px} main .add-party{gap:4px;font-size:12px} main .plus{font-size:22px}
+main .group{max-width:960px;margin:10px auto} main .group-title{font-size:17px;margin-bottom:6px;gap:4px} main .group-title .skill-icon{width:21px;height:21px} main .timer-grid{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))} main .timer{min-height:62px;border-radius:10px} main .timer-body{padding:5px 6px} main .timer-name{font-size:12px;min-height:18px} main .timer-name .skill-icon{width:17px;height:17px} main .timer-time{font-size:29px;line-height:1.1;margin-top:2px} main .start-button{width:58px;font-size:12px;padding:6px} main .timer-tools{top:5px} main .timer-tools button{font-size:14px} main .timer-tools .sound-icon{width:17px;height:17px} main footer{margin-top:12px}
+}
+@media (min-width: 801px) and (max-height: 850px) {
+main .party,main .add-party{padding:6px} main .member{padding:4px;margin-bottom:3px} main .member-button{height:23px;line-height:17px;padding:2px 5px;margin-top:2px} main .group{margin:7px auto} main .timer{min-height:54px} main .timer-time{font-size:25px} main .group-title{font-size:15px;margin-bottom:4px} main .timer-grid{gap:5px}
+}
+</style>
 </head>
 
 <body class="ht-wait">
@@ -527,7 +539,7 @@ button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V4.5
+        KG STUDIO · HORNTAIL TEST V4.6
     </footer>
 
 </main>
