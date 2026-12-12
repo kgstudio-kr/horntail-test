@@ -514,7 +514,8 @@ main .group{max-width:960px;margin:10px auto} main .group-title{font-size:17px;m
 main .party,main .add-party{padding:6px} main .member{padding:4px;margin-bottom:3px} main .member-button{height:23px;line-height:17px;padding:2px 5px;margin-top:2px} main .group{margin:7px auto} main .timer{min-height:54px} main .timer-time{font-size:25px} main .group-title{font-size:15px;margin-bottom:4px} main .timer-grid{gap:5px}
 }
 </style>
-<style>#kgKeyReset{position:fixed;left:155px;bottom:24px;z-index:1000;background:#393a3e;color:#ddd;border:1px solid #555;border-radius:9px;padding:11px 12px;font:600 13px 'Malgun Gothic',sans-serif;cursor:pointer}#kgKeyReset[hidden]{display:none!important}@media(max-width:800px){#kgKeyReset{left:141px;bottom:10px}}</style></head>
+<style>#kgKeyReset{position:fixed;left:155px;bottom:24px;z-index:1000;background:#393a3e;color:#ddd;border:1px solid #555;border-radius:9px;padding:11px 12px;font:600 13px 'Malgun Gothic',sans-serif;cursor:pointer}#kgKeyReset[hidden]{display:none!important}@media(max-width:800px){#kgKeyReset{left:141px;bottom:10px}}</style>
+</head>
 
 <body class="ht-wait">
 
@@ -2005,5 +2006,16 @@ body.kg-keys-on main .kg-main-key{display:block}
 main .kg-main-key:placeholder-shown{width:42px;border-radius:6px}
 main .kg-main-key:focus{width:90px;outline:2px solid #a78bfa;background:#42345e}
 @media(max-width:800px){#kgKeySwitch{left:10px;right:auto;bottom:10px}main .kg-main-key{bottom:3px;left:3px}}
-</style></body>
+</style><style id="kg-party-size-v544">
+main .party{width:250px;min-height:0;padding:10px;box-sizing:border-box}
+main .add-party{width:250px;box-sizing:border-box}
+main .party-head{margin-bottom:10px;font-size:14px;line-height:21px}
+main .member{padding:8px;margin-bottom:7px;border-radius:8px}
+main .member-top{margin-bottom:6px;min-height:20px;gap:6px}
+main .parties .member-button{height:32px;min-height:32px;line-height:20px;padding:4px 6px;margin-top:6px;font-size:14px;font-weight:700;box-sizing:border-box}
+main .member-button .skill-icon,main .member-button .death-icon{width:18px;height:18px;margin-right:4px}
+main .add-member{padding:6px}
+@media(max-width:540px){main .party,main .add-party{max-width:100%}}
+</style>
+</body>
 </html>
