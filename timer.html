@@ -526,7 +526,7 @@ button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V4.1
+        KG STUDIO · HORNTAIL TEST V4.2
     </footer>
 
 </main>
@@ -1838,7 +1838,17 @@ function refreshMemberSkills(){
   button.classList.toggle('running',!!remain);button.disabled=!allowed();
  }
 }
-refreshMemberSkills();setInterval(refreshMemberSkills,100);
+// Start local skill cooldowns once per raid, including members added after start.
+let kgRaidActive=false, kgRaidStarted=0;
+const kgRaidSeen=new Set();
+function kgAutoStartSkills(){
+ const active=document.getElementById('raidClock').classList.contains('active');
+ if(!active){if(kgRaidActive){kgRaidSeen.clear();for(const x of skillMembers())if(!x.def.shared)skillEnds.delete(x.id);}kgRaidActive=false;return;}
+ if(!kgRaidActive){kgRaidActive=true;const parts=document.getElementById('raidElapsed').textContent.trim().split(':').map(Number);const elapsed=parts.every(Number.isFinite)?parts.reduce((a,b)=>a*60+b,0):0;kgRaidStarted=Date.now()-elapsed*1000;}
+ for(const x of skillMembers())if(['섀도어','히어로'].includes(x.m.job)&&!kgRaidSeen.has(x.id)){kgRaidSeen.add(x.id);if(!skillEnds.has(x.id))skillEnds.set(x.id,kgRaidStarted+x.def.duration*1000);}
+}
+function kgRefresh(){kgAutoStartSkills();refreshMemberSkills();}
+kgRefresh();setInterval(kgRefresh,100);
 function act(i){const b=document.getElementById('start-'+i);if(allowed()&&b&&!b.disabled)b.click()}
 function activeBinding(id){if(id.startsWith('skill:'))return skillMembers().some(x=>x.id===id);return !id.startsWith('guest:')||parties.some(p=>p.members.some(m=>m.job==='손님'&&String(m.id)===id.slice(6)))}
 function guestAct(id){if(!allowed())return false;for(let pi=0;pi<parties.length;pi++){const mi=parties[pi].members.findIndex(x=>String(x.id)===id&&x.job==='손님');if(mi<0)continue;const b=document.querySelector(`button[onclick="toggleDeath(${pi},${mi})"]`);if(b&&!b.disabled){b.click();return true}return false}return false}
