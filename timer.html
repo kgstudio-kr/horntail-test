@@ -526,7 +526,7 @@ button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V3.2
+        KG STUDIO · HORNTAIL TEST V3.3
     </footer>
 
 </main>
@@ -1805,5 +1805,29 @@ setInterval(() => { updateResurrection(); updateDeaths(); }, 50);
 .member-name[role="button"]{cursor:pointer;display:flex;align-items:center;gap:5px;min-width:0}.member-name[role="button"]:hover{color:#b0a4ff}.nick-copy-icon{font-size:12px;color:#929aaa;flex-shrink:0}#nick-copy-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10000;background:#292a2e;color:#72d6a0;border:1px solid #555;padding:12px 20px;border-radius:9px;pointer-events:none;max-width:90vw;text-align:center}
 </style><script>
 (()=>{let timeout;async function copyNick(el){if(document.body.classList.contains('ht-wait'))return;const name=el.firstElementChild.textContent;let ok=false;try{await navigator.clipboard.writeText(name);ok=true}catch(e){const t=document.createElement('textarea');t.value=name;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}let toast=document.getElementById('nick-copy-toast');if(!toast){toast=document.createElement('div');toast.id='nick-copy-toast';toast.setAttribute('role','status');document.body.append(toast)}toast.textContent=ok?'✓ '+name+' 닉네임 복사 완료!':'닉네임 복사 실패';toast.hidden=false;clearTimeout(timeout);timeout=setTimeout(()=>toast.hidden=true,2000)}function handle(e){const el=e.target.closest('.member-name[role="button"]');if(!el)return;if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();copyNick(el)}document.addEventListener('click',handle,true);document.addEventListener('keydown',handle,true)})();
+</script><script>
+(()=>{
+let pip=null, rows=[], interval, keys={};
+try{keys=JSON.parse(localStorage.getItem('kg-ht-pip-keys')||'{}')||{}}catch(e){}
+const bar=document.getElementById('htbar'), open=document.createElement('button');
+open.id='kgPipOpen';open.textContent='▣ PIP 타이머';bar.append(open);
+const signature=e=>[e.ctrlKey?'Ctrl':'',e.altKey?'Alt':'',e.shiftKey?'Shift':'',e.metaKey?'Meta':'',e.code].filter(Boolean).join('+');
+const allowed=()=>!!window.htHost&&!document.body.classList.contains('ht-wait');
+function act(i){const b=document.getElementById('start-'+i);if(allowed()&&b&&!b.disabled)b.click()}
+function hot(e){if(e.repeat||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable],dialog')||!allowed())return;const i=Object.keys(keys).find(i=>keys[i]===signature(e));if(i!==undefined){e.preventDefault();act(Number(i))}}
+document.addEventListener('keydown',hot);
+open.addEventListener('click',async()=>{
+if(pip&&!pip.closed){pip.focus();return}
+if(!window.documentPictureInPicture){alert('최신 Chrome 또는 Edge에서 PIP 기능을 이용해 주세요.');return}
+try{pip=await window.documentPictureInPicture.requestWindow({width:390,height:680})}catch(e){alert('PIP 창을 열 수 없습니다: '+e.message);return}
+const d=pip.document;d.title='KG STUDIO · 혼테일';d.documentElement.lang='ko';
+const style=d.createElement('style');style.textContent=`*{box-sizing:border-box}body{margin:0;padding:8px;background:#191919;color:#eee;font:13px 'Malgun Gothic',sans-serif}header{display:flex;align-items:center;gap:8px;margin-bottom:8px}strong{color:#ffbf24}#clock{font:bold 22px monospace;margin-left:auto}button,input{font:inherit;color:white;background:#393a3e;border:1px solid #484950;border-radius:5px;padding:6px}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}.r{display:grid;grid-template-columns:minmax(0,1fr) 58px 48px;align-items:center;gap:5px;background:#292a2e;border:1px solid #414249;border-radius:6px;padding:5px;margin:4px 0}.name{display:flex;align-items:center;min-width:0;gap:4px}.name img{width:20px;height:20px;object-fit:contain}.time{font:bold 21px monospace;text-align:right}.go{background:#6358f5}.running{background:#4540a5}.warning{color:#ffbd36}.danger{color:#ff5555}.key{font-size:11px;color:#b5aaff;overflow-wrap:anywhere}.hint{color:#aaa;font-size:11px;line-height:1.5}input{width:100%;grid-column:1/-1}.settings{display:none}.editing .settings{display:block}`;d.head.append(style);
+d.body.innerHTML='<header><strong>KG BOSS TIMER</strong><span id="clock">00:00:00</span><button id="settings">⚙</button></header><div id="list"></div><p class="hint" id="hint"></p><p class="hint">단축키는 웹/PIP 창에 포커스가 있을 때만 작동합니다. 게임 창에서는 작동하지 않습니다.</p>';
+const list=d.getElementById('list');rows=[];
+d.getElementById('settings').onclick=()=>d.body.classList.toggle('editing');
+timers.forEach((t,i)=>{const r=d.createElement('div');r.className='r';const name=d.createElement('div');name.className='name';if(t.icon){const img=d.createElement('img');img.src=new URL(ICONS[t.icon]||'',document.baseURI).href;if(ICONS[t.icon])name.append(img)}const label=d.createElement('span');label.textContent=t.name;const key=d.createElement('div');key.className='key';label.append(key);name.append(label);const time=d.createElement('span');time.className='time';const go=d.createElement('button');go.className='go';go.onclick=()=>act(i);const input=d.createElement('input');input.className='settings';input.readOnly=true;input.placeholder='클릭 후 원하는 키 입력 (Delete: 해제)';input.value=keys[i]||'';input.addEventListener('keydown',e=>{e.preventDefault();e.stopPropagation();if(['Control','Shift','Alt','Meta'].includes(e.key))return;if(e.key==='Escape'){input.blur();return}const k=e.key==='Delete'?'':signature(e);if(k&&Object.keys(keys).some(j=>Number(j)!==i&&keys[j]===k)){d.getElementById('hint').textContent='이미 등록된 단축키입니다.';return}if(k)keys[i]=k;else delete keys[i];input.value=k;try{localStorage.setItem('kg-ht-pip-keys',JSON.stringify(keys))}catch(e){}input.blur()});r.append(name,time,go,input);list.append(r);rows.push({time,go,key})});
+d.addEventListener('keydown',hot);function refresh(){if(!pip||pip.closed)return;d.getElementById('clock').textContent=document.getElementById('raidElapsed').textContent;d.getElementById('hint').textContent=allowed()?'타이머 조작 가능 · ⚙ 단축키 설정':'관전자 모드 · 타이머 보기만 가능';rows.forEach(({time,go,key},i)=>{const t=timers[i],b=document.getElementById('start-'+i),v=document.getElementById('time-'+i);time.textContent=v.textContent;time.className='time '+(v.classList.contains('danger')?'danger':v.classList.contains('warning')?'warning':'');go.textContent=t.running?'정지':'시작';go.classList.toggle('running',t.running);go.disabled=!allowed()||b.disabled;key.textContent=keys[i]||''})}refresh();interval=setInterval(refresh,100);pip.addEventListener('pagehide',()=>{clearInterval(interval);pip=null},{once:true});
+});
+})();
 </script></body>
 </html>
