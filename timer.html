@@ -527,7 +527,7 @@ button.guest-job {font:inherit;font-size:11px;cursor:pointer;pointer-events:auto
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V4.4
+        KG STUDIO · HORNTAIL TEST V4.5
     </footer>
 
 </main>
@@ -948,7 +948,8 @@ function resurrection(p, m) {
 
     }
 
-    renderParties();
+    updateResurrection();
+    saveData();
 
 }
 
@@ -964,7 +965,6 @@ function formatTime(seconds) {
 }
 
 function renderParties() {
-    const previousScrollX = window.scrollX, previousScrollY = window.scrollY;
 
     const oldName = document.getElementById("inlineName");
     const oldJob = document.getElementById("inlineJob");
@@ -1121,7 +1121,6 @@ function renderParties() {
     updateResurrection();
     updateDeaths();
     saveData();
-    window.scrollTo(previousScrollX, previousScrollY);
 
 }
 
@@ -1800,8 +1799,8 @@ function tick() {
 renderParties();
 renderTimers();
 
-setInterval(tick, 50);
-setInterval(() => { updateResurrection(); updateDeaths(); }, 50);
+setInterval(tick, 100);
+setInterval(() => { updateResurrection(); updateDeaths(); }, 100);
 
 </script>
 
@@ -1853,7 +1852,7 @@ function kgAutoStartSkills(){
  for(const x of skillMembers())if(['섀도어','히어로'].includes(x.m.job)&&!kgRaidSeen.has(x.id)){kgRaidSeen.add(x.id);if(!skillEnds.has(x.id))skillEnds.set(x.id,kgRaidStarted+x.def.duration*1000);}
 }
 function kgRefresh(){kgAutoStartSkills();refreshMemberSkills();}
-kgRefresh();setInterval(kgRefresh,50);
+kgRefresh();setInterval(kgRefresh,100);
 function act(i){const b=document.getElementById('start-'+i);if(allowed()&&b&&!b.disabled)b.click()}
 function activeBinding(id){if(id.startsWith('skill:'))return skillMembers().some(x=>x.id===id);return !id.startsWith('guest:')||parties.some(p=>p.members.some(m=>m.job==='손님'&&String(m.id)===id.slice(6)))}
 function guestAct(id){if(!allowed())return false;for(let pi=0;pi<parties.length;pi++){const mi=parties[pi].members.findIndex(x=>String(x.id)===id&&x.job==='손님');if(mi<0)continue;const b=document.querySelector(`button[onclick="toggleDeath(${pi},${mi})"]`);if(b&&!b.disabled){b.click();return true}return false}return false}
