@@ -539,7 +539,7 @@ main .party,main .add-party{padding:6px} main .member{padding:4px;margin-bottom:
     <div id="timerGroups"></div>
 
     <footer>
-        KG STUDIO · HORNTAIL TEST V4.7
+        KG STUDIO · HORNTAIL TEST V4.8
     </footer>
 
 </main>
@@ -1919,5 +1919,20 @@ if(!document.body.classList.contains('ht-wait'))syncPresence();applyLayout();
 d.addEventListener('keydown',hot);function refresh(){if(!pip||pip.closed)return;refreshGuests();refreshSkills();if(!document.body.classList.contains('ht-wait')&&syncPresence()){applyLayout();if(d.body.classList.contains('layoutMode'))renderLayout()}if(d.body.classList.contains('layoutMode'))for(const el of layout.querySelectorAll('[data-group]')){const g=groups.find(x=>x.id===el.dataset.group);if(g)el.textContent=layoutName(g)}d.getElementById('clock').textContent=document.getElementById('raidElapsed').textContent;d.getElementById('hint').textContent=allowed()?'타이머 조작 가능 · ⚙ 단축키 설정':'관전자 모드 · 타이머 보기만 가능';rows.forEach(({time,go,key},i)=>{const t=timers[i],b=document.getElementById('start-'+i),v=document.getElementById('time-'+i);time.textContent=v.textContent;time.className='time '+(v.classList.contains('danger')?'danger':v.classList.contains('warning')?'warning':'');go.textContent=t.running?'정지':'시작';go.classList.toggle('running',t.running);go.disabled=!allowed()||b.disabled;key.textContent=keys[i]||''})}refreshPip=refresh;refresh();interval=setInterval(refresh,50);pip.addEventListener('pagehide',()=>{clearInterval(interval);refreshPip=null;pip=null},{once:true});
 });
 })();
-</script></body>
+</script>
+<style id="kg-party-typography-v48">
+/* Keep compact geometry; use native Korean UI fonts and readable weights. */
+main .parties, main .parties button, main .parties input, main .parties select {
+ font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+ letter-spacing: normal; text-shadow: none; -webkit-text-stroke: 0;
+}
+main .parties .member-name {font-size:13px; font-weight:400; line-height:18px; color:#f0f1f4;}
+main .parties .member-name > span:first-child {min-width:0; overflow-wrap:anywhere;}
+main .parties .job {font-size:11px; font-weight:400; line-height:14px;}
+main .parties .member-button {font-size:13px; font-weight:500; letter-spacing:normal;}
+main .parties .party-head {font-size:13px; font-weight:600;}
+main .parties .party-count, main .parties .add-member {font-size:12px; font-weight:400;}
+main .parties .death-countdown {font-variant-numeric:tabular-nums;}
+</style>
+</body>
 </html>
